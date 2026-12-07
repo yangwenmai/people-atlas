@@ -1,0 +1,142 @@
+{
+  "zip2": {
+    "name": "Zip2",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 1995.92,
+        "end": 1999.27,
+        "flag": 2,
+        "range": "1995-11 起，结束落在 1999-02 至 1999-04-05",
+        "note": "创办月份来自金巴尔的特斯拉简历。职务结束、宣布收购、完成收购分别写 1999 年 2 月、3 月和 4 月 5 日，所以是虚线。",
+        "noteEn": "The founding month is from Kimbal's Tesla biography. The role end, the announcement, and the closing are February 1999, March 1999, and 5 April 1999, so the bar is dashed."
+      }
+    ]
+  },
+  "paypal": {
+    "name": "PayPal（含 X.com）",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 1999.25,
+        "end": 2002.75,
+        "flag": 0,
+        "range": "1999-03 创办 X.com，至 2002-10-03",
+        "note": "eBay 于 2002-10-03 完成收购。此后个人持股如何处理，这里没有核到。",
+        "noteEn": "eBay completed the acquisition on 3 October 2002. What happened to his personal shares after that is not recorded here."
+      }
+    ]
+  },
+  "spacex": {
+    "name": "SpaceX",
+    "status": "持有中",
+    "segments": [
+      {
+        "start": 2002.33,
+        "end": 2027,
+        "flag": 0,
+        "range": "2002-05 起，右端是现在",
+        "note": "2025 年委托书仍写同一职务。右端画到当前年末，不是 2026 年的一笔交易。",
+        "noteEn": "The 2025 proxy still lists the same role. The right end is the current year, not a 2026 transaction."
+      }
+    ]
+  },
+  "tesla": {
+    "name": "特斯拉",
+    "status": "持有中",
+    "segments": [
+      {
+        "start": 2004.25,
+        "end": 2027,
+        "flag": 0,
+        "range": "2004-04 起，右端是现在",
+        "note": "2004 年 4 月出任董事长。2025-09-15 仍披露受益持股。右端是现在，不是当年的一笔交易。",
+        "noteEn": "He became chair in April 2004. Beneficial ownership was still disclosed as of 15 September 2025. The right end is now, not a transaction in that year."
+      }
+    ]
+  },
+  "solarcity": {
+    "name": "SolarCity",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 2006.5,
+        "end": 2016.89,
+        "flag": 0,
+        "range": "2006-07 至 2016-11-21",
+        "note": "2006 年 7 月出任董事长。2016-11-21 特斯拉完成收购。",
+        "noteEn": "Chair from July 2006. Tesla completed the acquisition on 21 November 2016."
+      }
+    ]
+  },
+  "neuralink": {
+    "name": "Neuralink",
+    "status": "持有中",
+    "segments": [
+      {
+        "start": 2016,
+        "end": 2027,
+        "flag": 2,
+        "range": "2016 起，右端是现在",
+        "note": "成立月日尚未核到，所以是虚线。2025 年委托书仍称他为创始人。右端是现在。",
+        "noteEn": "The founding month and day are not verified, so the bar is dashed. The 2025 proxy still calls him a founder. The right end is now."
+      }
+    ]
+  },
+  "openai": {
+    "name": "OpenAI",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 2015.94,
+        "end": 2018.16,
+        "flag": 2,
+        "range": "2015-12-11 至 2018 年 2 月下旬",
+        "note": "离开时间来自 OpenAI 2024-03-05 的事后说明，不是当时双方共同签署的公告，所以是虚线。",
+        "noteEn": "The departure timing is OpenAI's later account dated 5 March 2024, not a notice both sides signed at the time, so the bar is dashed."
+      }
+    ]
+  },
+  "endeavor-group-holdings": {
+    "name": "Endeavor",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 2021.25,
+        "end": 2022.5,
+        "flag": 0,
+        "range": "2021-04 至 2022-06",
+        "note": "任期起止来自特斯拉委托书。",
+        "noteEn": "The term dates are from Tesla's proxy."
+      }
+    ]
+  },
+  "x-corp": {
+    "name": "X（原 Twitter）",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 2022.82,
+        "end": 2025.25,
+        "flag": 0,
+        "range": "2022-10-27 至 2025-03",
+        "note": "2022-10-27 并购完成。2025 年 3 月委托书写 X 与 xAI 合并，交割日未另核。",
+        "noteEn": "The acquisition closed on 27 October 2022. The proxy dates the X and xAI combination to March 2025. A separate closing date was not checked."
+      }
+    ]
+  },
+  "xai": {
+    "name": "xAI",
+    "status": "持有中",
+    "segments": [
+      {
+        "start": 2023.25,
+        "end": 2027,
+        "flag": 0,
+        "range": "2023-03 起，右端是现在",
+        "note": "职务起点的精确日期未给出。右端是现在，不是 2026 年的一笔交易。",
+        "noteEn": "The proxy does not give an exact start day. The right end is now, not a 2026 transaction."
+      }
+    ]
+  }
+}

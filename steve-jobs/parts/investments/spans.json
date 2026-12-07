@@ -1,0 +1,66 @@
+{
+  "apple-inc": {
+    "name": "苹果公司",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 1976.25,
+        "end": 1985.71,
+        "flag": 2,
+        "range": "1976-04-01 起，至报纸所写的 1985-09-18",
+        "note": "创立日有苹果官方记载。离开日尚未用苹果官方稿核对，所以这一段是虚线。",
+        "noteEn": "Apple states the founding date. The departure date is not checked against an Apple release, so this bar is dashed."
+      },
+      {
+        "start": 1996.97,
+        "end": 2011.76,
+        "flag": 0,
+        "range": "1996-12-20 至 2011-10-05",
+        "note": "1996-12-20 宣布回到苹果，至董事会公布的去世日。",
+        "noteEn": "The return was announced on 20 December 1996. The bar ends on the death date in the board statement."
+      }
+    ]
+  },
+  "next-software": {
+    "name": "NeXT",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 1985,
+        "end": 1997.1,
+        "flag": 2,
+        "range": "1985 起，至 1997-02-04",
+        "note": "起点只知道在离开苹果后的五年内，离开日也有两种说法，所以整段是虚线。1997-02-04 苹果完成收购。",
+        "noteEn": "The start is only within five years of leaving Apple, and that departure has two wordings, so the whole bar is dashed. Apple completed the acquisition on 4 February 1997."
+      }
+    ]
+  },
+  "pixar": {
+    "name": "皮克斯",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 1986,
+        "end": 2006.34,
+        "flag": 2,
+        "range": "1986 起，至 2006-05-05",
+        "note": "起点年份没有与 13D 同级的交割文件，所以整段是虚线。2006-05-05 迪士尼完成收购。",
+        "noteEn": "The start year has no closing document comparable to the Schedule 13D, so the whole bar is dashed. Disney completed the acquisition on 5 May 2006."
+      }
+    ]
+  },
+  "walt-disney-company": {
+    "name": "沃尔特·迪士尼公司",
+    "status": "已退出",
+    "segments": [
+      {
+        "start": 2006.34,
+        "end": 2011.76,
+        "flag": 0,
+        "range": "2006-05-05 至 2011-10-05",
+        "note": "起点有 13D 与官方新闻稿，终点是去世日。其间是否买卖过股份，这里没有核到。",
+        "noteEn": "The start has a Schedule 13D and a company release. The end is the death date. No purchase or sale in between is recorded here."
+      }
+    ]
+  }
+}

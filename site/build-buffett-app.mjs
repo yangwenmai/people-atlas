@@ -8,6 +8,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildBuffettData } from "./buffett-data.mjs";
 import { buildMungerData } from "./munger-data.mjs";
+import { buildSteveJobsData } from "./steve-jobs-data.mjs";
+import { buildElonMuskData } from "./elon-musk-data.mjs";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(siteDir, "dist");
@@ -184,4 +186,51 @@ export function buildMungerApp() {
     lunches: 0,
     meta: data.network.meta,
   };
+}
+
+function buildPersonApp(id, data, portraitFrom, portraitTo) {
+  const stats = writeInteractivePage({
+    id,
+    data,
+    copies: portraitFrom ? [{ from: portraitFrom, to: portraitTo }] : [],
+  });
+  const peopleDir = path.join(repoRoot, id, "assets", "portraits", "people");
+  if (fs.existsSync(peopleDir)) {
+    copyTree(peopleDir, path.join(dist, id, "assets", "portraits", "people"));
+  }
+  return {
+    timeline: stats.timeline,
+    investments: stats.investments,
+    letters: stats.letters,
+    people: stats.people,
+    nodes: stats.nodes,
+    edges: stats.edges,
+    talks: stats.talks,
+    lunches: 0,
+    meta: data.network.meta,
+  };
+}
+
+export function buildJobsApp() {
+  const data = buildSteveJobsData();
+  const counts = buildPersonApp(
+    "steve-jobs",
+    data,
+    "steve-jobs/assets/portraits/steve-jobs-2010.jpg",
+    "assets/portraits/steve-jobs-2010.jpg",
+  );
+  console.log(`Built interactive Jobs page: ${counts.timeline} events, ${counts.investments} companies, writings ${counts.letters}`);
+  return counts;
+}
+
+export function buildMuskApp() {
+  const data = buildElonMuskData();
+  const counts = buildPersonApp(
+    "elon-musk",
+    data,
+    "elon-musk/assets/portraits/elon-musk-2018.jpg",
+    "assets/portraits/elon-musk-2018.jpg",
+  );
+  console.log(`Built interactive Musk page: ${counts.timeline} events, ${counts.investments} companies, writings ${counts.letters}`);
+  return counts;
 }

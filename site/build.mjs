@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { anchorFor, escapeHtml, parseFrontMatter, parseTimeline, renderInline, renderMarkdown } from "./markdown.mjs";
-import { buildBuffettApp, buildMungerApp } from "./build-buffett-app.mjs";
+import { buildBuffettApp, buildMungerApp, buildJobsApp, buildMuskApp } from "./build-buffett-app.mjs";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(siteDir, "..");
@@ -48,6 +48,15 @@ const PEOPLE = [
     blurbEn: "Berkshire timeline, investments, shareholder letters, and public talks.",
     cardAccent: "#FF6A13",
     accent: "#b8431f",
+    homeChips: [
+      { key: "timeline", zh: "履历", en: "Timeline" },
+      { key: "investments", zh: "投资", en: "Investments" },
+      { key: "letters", zh: "股东信", en: "Letters" },
+      { key: "people", zh: "人物", en: "People" },
+      { key: "network", zh: "关系", en: "Network" },
+      { key: "talks", zh: "讲话", en: "Talks" },
+      { key: "lunches", zh: "午餐", en: "Lunches" },
+    ],
     portrait: "warren-buffett/assets/portraits/warren-buffett-2015-selectusa-cropped.jpg",
     portraitWidth: 818,
     portraitHeight: 1090,
@@ -79,6 +88,14 @@ const PEOPLE = [
     blurbEn: "Daily Journal and Wesco: timeline, investments, his writings, and talks.",
     cardAccent: "#00B8A9",
     accent: "#7B4DFF",
+    homeChips: [
+      { key: "timeline", zh: "履历", en: "Timeline" },
+      { key: "investments", zh: "投资", en: "Investments" },
+      { key: "writings", zh: "文稿", en: "Writings" },
+      { key: "people", zh: "人物", en: "People" },
+      { key: "network", zh: "关系", en: "Network" },
+      { key: "talks", zh: "讲话", en: "Talks" },
+    ],
     portrait: "charles-munger/assets/portraits/charlie-munger-2010.jpg",
     portraitWidth: 1931,
     portraitHeight: 1856,
@@ -92,6 +109,74 @@ const PEOPLE = [
       { id: "timeline", zh: "人生履历", en: "Timeline", kind: "timeline", dir: "parts/timeline" },
       { id: "investments", zh: "逐笔投资", en: "Investments", kind: "entries", dir: "parts/investments", folders: ["companies"] },
       { id: "letters", zh: "本人文稿", en: "Writings", kind: "entries", dir: "parts/letters", folders: ["wesco", "essays"] },
+      { id: "people", zh: "人物", en: "People", kind: "entries", dir: "parts/people", folders: ["profiles"] },
+      { id: "network", zh: "关系网", en: "Network", kind: "network", dir: "parts/network" },
+      { id: "talks", zh: "访谈与大会", en: "Talks", kind: "entries", dir: "parts/talks", folders: ["events"] },
+    ],
+  },
+  {
+    id: "steve-jobs",
+    nameZh: "史蒂夫·乔布斯",
+    nameEn: "Steve Jobs",
+    kickerZh: "史蒂夫·乔布斯与苹果",
+    kickerEn: "Steve Jobs and Apple",
+    blurbZh: "苹果、NeXT 与皮克斯的履历、公司与持股、本人文字与公开讲话。",
+    blurbEn: "Apple, NeXT, and Pixar: the timeline, companies and holdings, his writings, and public talks.",
+    cardAccent: "#1E7BFF",
+    accent: "#1E7BFF",
+    homeChips: [
+      { key: "timeline", zh: "履历", en: "Timeline" },
+      { key: "investments", zh: "公司", en: "Companies" },
+      { key: "letters", zh: "文稿", en: "Writings" },
+      { key: "people", zh: "人物", en: "People" },
+      { key: "network", zh: "关系", en: "Network" },
+      { key: "talks", zh: "讲话", en: "Talks" },
+    ],
+    portrait: "steve-jobs/assets/portraits/steve-jobs-2010.jpg",
+    portraitWidth: 3259,
+    portraitHeight: 3194,
+    altZh: "史蒂夫·乔布斯在 2010 年全球开发者大会上展示 iPhone 4",
+    altEn: "Steve Jobs presenting the iPhone 4 at WWDC 2010",
+    captionZh: "史蒂夫·乔布斯在 2010 年全球开发者大会上展示 iPhone 4。Matthew Yohe 拍摄。CC BY-SA 3.0。来自 Wikimedia Commons（File:Steve Jobs Headshot 2010-CROP.jpg，截取自 File:Steve Jobs Headshot 2010.JPG）。",
+    captionEn: "Steve Jobs presenting the iPhone 4 at WWDC 2010. Photograph by Matthew Yohe. CC BY-SA 3.0. Via Wikimedia Commons (File:Steve Jobs Headshot 2010-CROP.jpg, cropped from File:Steve Jobs Headshot 2010.JPG).",
+    sections: [
+      { id: "timeline", zh: "人生履历", en: "Timeline", kind: "timeline", dir: "parts/timeline" },
+      { id: "investments", zh: "公司与持股", en: "Companies", kind: "entries", dir: "parts/investments", folders: ["companies"] },
+      { id: "letters", zh: "本人文字", en: "Writings", kind: "entries", dir: "parts/letters", folders: ["speeches", "open-letters"] },
+      { id: "people", zh: "人物", en: "People", kind: "entries", dir: "parts/people", folders: ["profiles"] },
+      { id: "network", zh: "关系网", en: "Network", kind: "network", dir: "parts/network" },
+      { id: "talks", zh: "访谈与大会", en: "Talks", kind: "entries", dir: "parts/talks", folders: ["events"] },
+    ],
+  },
+  {
+    id: "elon-musk",
+    nameZh: "埃隆·马斯克",
+    nameEn: "Elon Musk",
+    kickerZh: "埃隆·马斯克与特斯拉",
+    kickerEn: "Elon Musk and Tesla",
+    blurbZh: "特斯拉、SpaceX 与相关公司的履历、公司与持股、本人文字与公开讲话。",
+    blurbEn: "Tesla, SpaceX, and the companies around him: timeline, companies and holdings, his writings, and public talks.",
+    cardAccent: "#FF2D78",
+    accent: "#FF2D78",
+    homeChips: [
+      { key: "timeline", zh: "履历", en: "Timeline" },
+      { key: "investments", zh: "公司", en: "Companies" },
+      { key: "letters", zh: "文稿", en: "Writings" },
+      { key: "people", zh: "人物", en: "People" },
+      { key: "network", zh: "关系", en: "Network" },
+      { key: "talks", zh: "讲话", en: "Talks" },
+    ],
+    portrait: "elon-musk/assets/portraits/elon-musk-2018.jpg",
+    portraitWidth: 1666,
+    portraitHeight: 2500,
+    altZh: "埃隆·马斯克，2018 年 7 月在伦敦皇家学会入院日",
+    altEn: "Elon Musk at the Royal Society admissions day, July 2018",
+    captionZh: "埃隆·马斯克，2018 年 7 月在伦敦皇家学会入院日。Duncan Hull 拍摄。CC BY-SA 4.0。来自 Wikimedia Commons；页面将来源列为 Debbie Rowe, Photographer，并将 The Royal Society 列为署名对象。",
+    captionEn: "Elon Musk at the Royal Society admissions day in London, July 2018. Photograph by Duncan Hull. CC BY-SA 4.0. Via Wikimedia Commons; the file page lists Debbie Rowe, Photographer, as the source and asks that The Royal Society be credited.",
+    sections: [
+      { id: "timeline", zh: "人生履历", en: "Timeline", kind: "timeline", dir: "parts/timeline" },
+      { id: "investments", zh: "公司与持股", en: "Companies", kind: "entries", dir: "parts/investments", folders: ["companies"] },
+      { id: "letters", zh: "本人文字", en: "Writings", kind: "entries", dir: "parts/letters", folders: ["master-plans"] },
       { id: "people", zh: "人物", en: "People", kind: "entries", dir: "parts/people", folders: ["profiles"] },
       { id: "network", zh: "关系网", en: "Network", kind: "network", dir: "parts/network" },
       { id: "talks", zh: "访谈与大会", en: "Talks", kind: "entries", dir: "parts/talks", folders: ["events"] },
@@ -577,18 +662,14 @@ function countFiles(person) {
   return counts;
 }
 
+function chipValue(summary, key) {
+  if (key === "network") return `${summary.nodes}/${summary.edges}`;
+  if (key === "writings") return `${summary.wesco}+${summary.essays}`;
+  return summary[key];
+}
+
 function homeCard(person, summary) {
-  const bits = [
-    [summary.timeline, "履历", "Timeline"],
-    [summary.investments, "投资", "Investments"],
-    person.id === "charles-munger"
-      ? [`${summary.wesco}+${summary.essays}`, "文稿", "Writings"]
-      : [summary.letters, "股东信", "Letters"],
-    [summary.people, "人物", "People"],
-    [`${summary.nodes}/${summary.edges}`, "关系", "Network"],
-    [summary.talks, "讲话", "Talks"],
-  ];
-  if (person.id === "warren-buffett") bits.push([summary.lunches, "午餐", "Lunches"]);
+  const bits = (person.homeChips || []).map((chip) => [chipValue(summary, chip.key), chip.zh, chip.en]);
   const chips = bits
     .map(
       ([n, zh, en], index) =>
@@ -630,7 +711,7 @@ try {
 </script>
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #fff; color: #111; line-height: 1.6; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #fff; color: #111; line-height: 1.6; overflow-x: hidden; }
 .zh { display: inline; } .en { display: none; }
 html[data-lang="en"] .zh { display: none; }
 html[data-lang="en"] .en { display: inline; }
@@ -646,7 +727,7 @@ html[data-lang="en"] .en { display: inline; }
 .page-kicker { margin: 0 0 8px; color: #7C3AED; font-size: 14px; font-weight: 600; }
 h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; }
 .lead { max-width: 46rem; color: #333; margin: 0 0 28px; }
-.home-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; }
+.home-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 22px; }
 .home-card { display: grid; grid-template-columns: 148px 1fr; gap: 18px; text-decoration: none; color: inherit; background: #fff; border: 1px solid #e5e5e5; border-top: 4px solid var(--card, #FF6A13); border-radius: 16px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
 .home-card img { width: 148px; height: 188px; object-fit: cover; object-position: top; border-radius: 12px; }
 .home-kicker { margin: 0 0 6px; color: var(--card, #7C3AED); font-size: 13px; font-weight: 700; }
@@ -686,7 +767,7 @@ h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12p
 <main class="wrap">
   <p class="page-kicker">People Atlas</p>
   <h1>${bi("人物目录", "People")}</h1>
-  <p class="lead">${bi("沃伦·巴菲特与查理·芒格的公开履历、投资和文字，逐条注明出处。", "Public timelines, investments, and writings of Warren Buffett and Charles Munger, each note tied to a source.")}</p>
+  <p class="lead">${bi("沃伦·巴菲特、查理·芒格、史蒂夫·乔布斯与埃隆·马斯克的公开履历、投资和文字，逐条注明出处。", "Public timelines, investments, and writings of Warren Buffett, Charles Munger, Steve Jobs, and Elon Musk, each note tied to a source.")}</p>
   <div class="home-list">${cards}</div>
 </main>
 <footer class="wrap foot">
@@ -752,6 +833,10 @@ function main() {
     } else if (person.id === "charles-munger") {
       counts = buildMungerApp();
       console.log(`Built interactive Charlie Munger page`);
+    } else if (person.id === "steve-jobs") {
+      counts = buildJobsApp();
+    } else if (person.id === "elon-musk") {
+      counts = buildMuskApp();
     } else {
       counts = countFiles(person);
       const html = buildPerson(person, counts);
@@ -781,7 +866,12 @@ function main() {
 
   const munger = summaries["charles-munger"];
   const buffett = summaries["warren-buffett"];
+  const jobs = summaries["steve-jobs"];
+  const musk = summaries["elon-musk"];
   const mungerHtml = fs.readFileSync(path.join(dist, "charles-munger", "index.html"), "utf8");
+  const buffettHtml = fs.readFileSync(path.join(dist, "warren-buffett", "index.html"), "utf8");
+  const jobsHtml = fs.readFileSync(path.join(dist, "steve-jobs", "index.html"), "utf8");
+  const muskHtml = fs.readFileSync(path.join(dist, "elon-musk", "index.html"), "utf8");
   const homeHtml = fs.readFileSync(path.join(dist, "index.html"), "utf8");
   const attribution = read("charles-munger/assets/portraits/ATTRIBUTION.md");
   assert(munger.timeline === 27, `Munger timeline ${munger.timeline}, expected 27`);
@@ -811,13 +901,16 @@ function main() {
   assert(buffett.talks === 42, `Buffett talks ${buffett.talks}, expected 42`);
   assert(buffett.lunches === 21, `Buffett lunches ${buffett.lunches} (21 original Power of One series, excluding 2026 Seat at the Table)`);
   assert(homeHtml.includes("<title>人物目录 · People Atlas</title>"), "home title is not the catalog title");
-  assert(homeHtml.includes("沃伦·巴菲特与查理·芒格的公开履历、投资和文字，逐条注明出处。"), "home lede drifted");
-  assert(homeHtml.includes("Public timelines, investments, and writings of Warren Buffett and Charles Munger, each note tied to a source."), "home English lede drifted");
+  assert(homeHtml.includes("沃伦·巴菲特、查理·芒格、史蒂夫·乔布斯与埃隆·马斯克的公开履历、投资和文字，逐条注明出处。"), "home lede drifted");
+  assert(homeHtml.includes("Public timelines, investments, and writings of Warren Buffett, Charles Munger, Steve Jobs, and Elon Musk, each note tied to a source."), "home English lede drifted");
   assert(homeHtml.includes("伯克希尔的履历、投资、股东信与公开讲话。"), "Buffett card blurb missing");
   assert(homeHtml.includes("日报与 Wesco 的履历、投资、本人文字与公开讲话。"), "Munger card blurb missing");
   assert(homeHtml.includes("查理·芒格与日报"), "Munger card kicker drifted");
   assert(homeHtml.includes(">阅读<") && homeHtml.includes(">Read<"), "home entry is not 阅读 / Read");
-  assert(homeHtml.includes("--card:#FF6A13") && homeHtml.includes("--card:#00B8A9"), "home cards lost their distinct accents");
+  assert(homeHtml.includes("--card:#FF6A13") && homeHtml.includes("--card:#00B8A9") && homeHtml.includes("--card:#1E7BFF") && homeHtml.includes("--card:#FF2D78"), "home cards lost their distinct accents");
+  assert(homeHtml.includes("steve-jobs/") && homeHtml.includes("elon-musk/"), "home is missing Jobs or Musk");
+  assert(homeHtml.includes("苹果、NeXT 与皮克斯的履历、公司与持股、本人文字与公开讲话。"), "Jobs card blurb missing");
+  assert(homeHtml.includes("特斯拉、SpaceX 与相关公司的履历、公司与持股、本人文字与公开讲话。"), "Musk card blurb missing");
   assert(!homeHtml.includes("人物图集"), "home still says 人物图集");
   assert(!homeHtml.includes("已经整理好"), "home still uses the archive-status lede");
   assert(!homeHtml.includes("进入"), "home still says 进入");
@@ -836,10 +929,64 @@ function main() {
   assert(mungerHtml.includes("买入价格、买入日"), "Munger spans lost the BYD gap");
   assert(mungerHtml.includes("1997 年 1 月"), "Munger spans lost the Costco caveat");
   assert(fs.existsSync(path.join(dist, "assets", "portraits", "charlie-munger-2010.jpg")), "Munger portrait was not copied");
+  function pageData(html) {
+    const marker = "const DATA = ";
+    const start = html.indexOf(marker);
+    const end = html.indexOf(";\n", start);
+    return JSON.parse(html.slice(start + marker.length, end));
+  }
+  const buffettPage = pageData(buffettHtml);
+  const jobsPage = pageData(jobsHtml);
+  const muskPage = pageData(muskHtml);
+  const sourced = (data) => data.timeline.events.every((event) => String(event.source || event.sourceHtml || "").includes("href="));
+  assert(buffettHtml.includes("<title>沃伦·巴菲特 · Warren Buffett · People Atlas</title>"), "Buffett title drifted");
+  assert(sourced(buffettPage), "a Buffett timeline item is missing a source link");
+  assert(sourced(jobsPage), "a Jobs timeline item is missing a source link");
+  assert(sourced(muskPage), "a Musk timeline item is missing a source link");
+  assert(buffettHtml.includes("https://www.berkshirehathaway.com/qtrly/2ndqtr10.pdf"), "BNSF 10-Q link was not rendered");
+  assert(!buffettHtml.includes("[2010 年第二季度 10-Q](https://www.berkshirehathaway.com/qtrly/2ndqtr10.pdf)"), "BNSF 10-Q is still raw markdown");
+  assert(buffettPage.timeline.events.every((event) => !event.titleEn), "Buffett timeline English was invented");
+  assert(buffettHtml.includes("(No English text in this entry.)"), "Buffett English gap label missing");
+  assert(!buffettHtml.includes("该年度摘句待补充"), "Buffett letters still say 待补充");
+  for (const [name, html] of [["buffett", buffettHtml], ["munger", mungerHtml], ["jobs", jobsHtml], ["musk", muskHtml], ["home", homeHtml]]) {
+    assert(!/\]\(https?:/.test(html), `markdown link leaked into the ${name} page`);
+  }
+  assert(jobs.timeline === 23, `Jobs timeline ${jobs.timeline}, expected 23`);
+  assert(jobs.investments === 4, `Jobs companies ${jobs.investments}, expected 4`);
+  assert(jobs.letters === 7, `Jobs writings ${jobs.letters}, expected 7`);
+  assert(jobs.people === 7, `Jobs people ${jobs.people}, expected 7`);
+  assert(jobs.nodes === 14 && jobs.edges === 20, `Jobs network ${jobs.nodes}/${jobs.edges}, expected 14/20`);
+  assert(jobs.talks === 3, `Jobs talks ${jobs.talks}, expected 3`);
+  assert(jobs.meta.node_count === 14 && jobs.meta.edge_count === 20, "Jobs network meta drifted");
+  assert(jobsHtml.includes("https://www.youtube.com/embed/UF8uR6Z6KLc"), "Stanford embed missing");
+  assert(!jobsHtml.includes("youtube.com/embed/Hd_ptbiPoXM"), "the second Stanford video was embedded");
+  assert(jobsHtml.includes("https://www.youtube.com/watch?v=Hd_ptbiPoXM") || jobsHtml.includes("news.stanford.edu"), "Stanford outbound material missing");
+  assert(!jobsHtml.includes('id="lunches"'), "Jobs page must not invent a lunches section");
+  assert(jobsHtml.includes("Matthew Yohe") && jobsHtml.includes("CC BY-SA 3.0") && jobsHtml.includes("Steve Jobs Headshot 2010-CROP.jpg"), "Jobs portrait credit missing");
+  assert(jobsHtml.includes("存档页"), "Jobs archive letters are not labeled");
+  assert(musk.timeline === 35, `Musk timeline ${musk.timeline}, expected 35`);
+  assert(musk.investments === 10, `Musk companies ${musk.investments}, expected 10`);
+  assert(musk.letters === 2, `Musk writings ${musk.letters}, expected 2`);
+  assert(musk.people === 8, `Musk people ${musk.people}, expected 8`);
+  assert(musk.nodes === 28 && musk.edges === 36, `Musk network ${musk.nodes}/${musk.edges}, expected 28/36`);
+  assert(musk.talks === 4, `Musk talks ${musk.talks}, expected 4`);
+  assert(musk.meta.node_count === 28 && musk.meta.edge_count === 36, "Musk network meta drifted");
+  assert(muskHtml.includes("https://www.youtube.com/embed/IgKWPdJWuBQ"), "TED embed missing");
+  assert(muskHtml.includes("https://www.youtube.com/embed/j0z4FweCy4M"), "AI Day 2021 embed missing");
+  assert(muskHtml.includes("https://www.youtube.com/embed/ODSJsviD_SU"), "AI Day 2022 embed missing");
+  assert(muskHtml.includes("https://www.youtube.com/embed/49e7LrxS3FQ"), "2022 shareholder embed missing");
+  assert(!muskHtml.includes('id="lunches"'), "Musk page must not invent a lunches section");
+  assert(muskHtml.includes("Duncan Hull") && muskHtml.includes("CC BY-SA 4.0") && muskHtml.includes("The Royal Society") && muskHtml.includes("Debbie Rowe"), "Musk portrait credit missing");
+  assert(muskHtml.includes("The Tesla Team"), "Musk page should say the later master plans are signed by The Tesla Team");
+  assert(!jobsPage.page.statsCards.some((card) => String(card.labelZh).includes("享年")), "Jobs age card leaked");
+  assert(!muskPage.page.statsCards.some((card) => String(card.labelZh).includes("享年")), "Musk age card leaked");
+  assert(jobsPage.page.showEventAges === false && muskPage.page.showEventAges === false, "age labels should stay off");
   console.log(`Built ${dist}`);
   console.log(`production base ${PRODUCTION_BASE}`);
   console.log(`warren-buffett timeline ${buffett.timeline}, investments ${buffett.investments}, letters ${buffett.letters}, people ${buffett.people}, network ${buffett.nodes}/${buffett.edges}, talks ${buffett.talks}, lunches ${buffett.lunches}`);
   console.log(`charles-munger timeline ${munger.timeline}, investments ${munger.investments}, wesco ${munger.wesco}, essays ${munger.essays}, people ${munger.people}, network ${munger.nodes}/${munger.edges}, talks ${munger.talks}`);
+  console.log(`steve-jobs timeline ${jobs.timeline}, investments ${jobs.investments}, letters ${jobs.letters}, people ${jobs.people}, network ${jobs.nodes}/${jobs.edges}, talks ${jobs.talks}`);
+  console.log(`elon-musk timeline ${musk.timeline}, investments ${musk.investments}, letters ${musk.letters}, people ${musk.people}, network ${musk.nodes}/${musk.edges}, talks ${musk.talks}`);
 }
 
 main();
