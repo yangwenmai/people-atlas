@@ -278,11 +278,11 @@ function buildTalksData() {
   const talks = [];
   
   // Parse markdown tables from INDEX.md
-  // Look for sections: 伯克希尔年度股东大会, 已整理的访谈, 已核到一手出处
+  // Look for sections: 伯克希尔年度股东大会, 已整理的访谈, 已核到出处、尚未单独整理的访谈
   const sections = [
     { heading: "伯克希尔年度股东大会", type: "股东大会" },
     { heading: "已整理的访谈", type: "访谈" },
-    { heading: "已核到一手出处、本轮未写专文的访谈", type: "访谈" }
+    { heading: "已核到出处、尚未单独整理的访谈", type: "访谈" }
   ];
   
   for (const section of sections) {

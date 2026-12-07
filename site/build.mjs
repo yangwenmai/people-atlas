@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { anchorFor, escapeHtml, parseFrontMatter, parseTimeline, renderInline, renderMarkdown } from "./markdown.mjs";
-import { buildBuffettApp } from "./build-buffett-app.mjs";
+import { buildBuffettApp, buildMungerApp } from "./build-buffett-app.mjs";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(siteDir, "..");
@@ -46,22 +46,17 @@ const PEOPLE = [
     kickerEn: "Warren Buffett and Berkshire Hathaway",
     blurbZh: "伯克希尔的履历、投资、股东信与公开讲话。",
     blurbEn: "Berkshire timeline, investments, shareholder letters, and public talks.",
+    cardAccent: "#FF6A13",
     accent: "#b8431f",
     portrait: "warren-buffett/assets/portraits/warren-buffett-2015-selectusa-cropped.jpg",
     portraitWidth: 818,
     portraitHeight: 1090,
     altZh: "沃伦·巴菲特在 2015 年 SelectUSA Investment Summit 上的头肩像",
     altEn: "Warren Buffett at the 2015 SelectUSA Investment Summit, head and shoulders",
-    captionZh: "沃伦·巴菲特，2015-04-17，SelectUSA。美国国际贸易局。公有领域（美国联邦政府作品，17 U.S.C. § 105）。",
+    captionZh:
+      "沃伦·巴菲特在 2015 年 SelectUSA Investment Summit。美国国际贸易局，2015-04-17。公有领域（美国联邦政府作品，17 U.S.C. § 105）。经 Wikimedia Commons。",
     captionEn:
-      "Warren Buffett, SelectUSA, 17 April 2015. U.S. International Trade Administration. Public domain (U.S. government work, 17 U.S.C. § 105).",
-    credits: [
-      { href: "https://www.law.cornell.edu/uscode/text/17/105", label: "17 U.S.C. § 105" },
-      {
-        href: "https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg",
-        label: "Wikimedia Commons",
-      },
-    ],
+      "Warren Buffett at the 2015 SelectUSA Investment Summit. U.S. International Trade Administration, 17 April 2015. Public domain (U.S. government work, 17 U.S.C. § 105). Via Wikimedia Commons.",
     sections: [
       { id: "timeline", zh: "人生履历", en: "Timeline", kind: "timeline", dir: "parts/timeline" },
       { id: "investments", zh: "逐笔投资", en: "Investments", kind: "entries", dir: "parts/investments", folders: ["companies"] },
@@ -76,23 +71,23 @@ const PEOPLE = [
     id: "charles-munger",
     nameZh: "查理·芒格",
     nameEn: "Charles T. Munger",
-    kickerZh: "查理·芒格与日报",
-    kickerEn: "Charles Munger and the Daily Journal",
+    kickerZh: "查理·芒格、日报与 Wesco",
+    kickerEn: "Charles Munger, the Daily Journal, and Wesco",
+    homeKickerZh: "查理·芒格与日报",
+    homeKickerEn: "Charles Munger and the Daily Journal",
     blurbZh: "日报与 Wesco 的履历、投资、本人文字与公开讲话。",
     blurbEn: "Daily Journal and Wesco: timeline, investments, his writings, and talks.",
-    accent: "#6e4426",
+    cardAccent: "#00B8A9",
+    accent: "#7B4DFF",
     portrait: "charles-munger/assets/portraits/charlie-munger-2010.jpg",
     portraitWidth: 1931,
     portraitHeight: 1856,
     altZh: "查理·芒格，2010 年",
     altEn: "Charlie Munger in 2010",
-    captionZh: "查理·芒格，2010-05-05。Nick Webb 拍摄，画面未改。CC BY 2.0。",
-    captionEn: "Charlie Munger, 2010-05-05. Photograph by Nick Webb, unaltered. CC BY 2.0.",
-    credits: [
-      { href: "https://creativecommons.org/licenses/by/2.0/", label: "CC BY 2.0" },
-      { href: "https://commons.wikimedia.org/wiki/File:Charlie_Munger_2.jpg", label: "Wikimedia Commons" },
-      { href: "https://www.flickr.com/photos/nickwebb/4588663010/", label: "Flickr" },
-    ],
+    captionZh: "查理·芒格，2010 年。Nick Webb 拍摄。CC BY 2.0。来自 Wikimedia Commons，原始发布于 Flickr。",
+    captionEn:
+      "Charlie Munger in 2010. Photograph by Nick Webb. Licensed under CC BY 2.0. Via Wikimedia Commons; originally posted on Flickr.",
+    creditLine: "Nick Webb, 2010-05-05, CC BY 2.0, Wikimedia Commons File:Charlie Munger 2.jpg",
     sections: [
       { id: "timeline", zh: "人生履历", en: "Timeline", kind: "timeline", dir: "parts/timeline" },
       { id: "investments", zh: "逐笔投资", en: "Investments", kind: "entries", dir: "parts/investments", folders: ["companies"] },
@@ -210,6 +205,15 @@ function sectionNav(person) {
   return `<div class="wrap section-nav">${links}</div>`;
 }
 
+function fileLinks(rels) {
+  const links = rels
+    .filter((rel) => exists(rel))
+    .map((rel) => `<a href="${blob(rel)}">${escapeHtml(path.posix.basename(rel))}</a>`)
+    .join("");
+  if (!links) return "";
+  return `<p class="file-links">${bi("仓库文件", "Repository files")} ${links}</p>`;
+}
+
 const rendered = new Set();
 
 function linker(fromRel) {
@@ -293,6 +297,7 @@ function renderEntry(person, file) {
 <div class="entry-body">
 ${jump ? `<p class="atlas-jump"><a href="${jump.href}">${bi(jump.zh, jump.en)}</a></p>` : ""}
 ${body}
+<p class="file-links"><a href="${blob(file)}">${bi("仓库中的原文", "Source file in the repository")}</a></p>
 </div>
 </details>`;
 }
@@ -322,9 +327,7 @@ function renderTimeline(person, section) {
       const noteZh = fields.zhNote ? `<div class="zh">${renderInline(fields.zhNote, linker(rel))}</div>` : "";
       const noteEn = fields.enNote
         ? `<div class="en">${renderInline(fields.enNote, linker(rel))}</div>`
-        : fields.zhNote
-          ? `<div class="en">${renderInline(fields.zhNote, linker(rel))}</div>`
-          : "";
+        : `<div class="en"><p class="fallback">${bi("", "This entry’s prose is written in Chinese in the archive. English quotations inside it are unchanged.")}</p>${fields.zhNote ? renderInline(fields.zhNote, linker(rel)) : ""}</div>`;
       const extra = fields.extra.map((item) => `<p>${renderInline(item, linker(rel))}</p>`).join("");
       const source = fields.source ? `<p class="file-links">${bi("来源", "Source")} ${renderInline(fields.source, linker(rel))}</p>` : "";
       const decade = event.year ? Math.floor(event.year / 10) * 10 : "unknown";
@@ -345,6 +348,8 @@ ${source}
     intro: renderMarkdown(parsed.intro, { link: linker(rel) }),
     html: `<section class="page-section" id="timeline" data-decade="all">
 <h2>${bi(section.zh, section.en)}</h2>
+<p class="note">${bi(`共 ${parsed.events.length} 条，来自 timeline.md。日期沿用档案里的写法。有英文 Event / Note 的条目会随语言切换；没有的，英文界面仍显示中文正文。`, `${parsed.events.length} entries from timeline.md. Dates stay as written in the archive. Entries with an English Event / Note follow the language switch; the others keep their Chinese prose in English mode.`)}</p>
+${fileLinks([rel, `${person.id}/${section.dir}/README.md`, `${person.id}/${section.dir}/SOURCES.md`])}
 <div class="toolbar"><div class="filters">${buttons}</div></div>
 ${events}
 ${sourcesBlock(person, section)}
@@ -357,8 +362,8 @@ function sourcesBlock(person, section) {
   if (!exists(rel)) return "";
   const body = renderMarkdown(stripTitle(parseFrontMatter(read(rel)).body), { link: linker(rel) });
   return `<details class="sources" id="${anchorFor(rel)}">
-<summary><span class="who">${bi("来源", "Sources")}</span></summary>
-<div class="entry-body">${body}</div>
+<summary><span class="who">${bi("来源与口径", "Sources and how the figures are counted")}</span></summary>
+<div class="entry-body">${body}<p class="file-links"><a href="${blob(rel)}">SOURCES.md</a></p></div>
 </details>`;
 }
 
@@ -383,6 +388,7 @@ function renderEntries(person, section) {
   const cards = files.map((file) => renderEntry(person, file)).join("\n");
   return `<section class="page-section" id="${section.id}">
 <h2>${bi(section.zh, section.en)}</h2>
+${fileLinks([`${sectionDir}/README.md`, indexRel, `${sectionDir}/SOURCES.md`])}
 <div class="toolbar">
 <label class="search">${bi("筛选正文", "Filter text")}<input type="search" data-filter-input="${section.id}"></label>
 ${statusButtons}
@@ -430,7 +436,7 @@ function renderNetwork(person, section) {
     .map((node) => {
       const label = escapeHtml(node.name || node.id);
       return `<tr data-node-id="${escapeHtml(node.id)}" data-node-type="${escapeHtml(node.type || "")}">
-<th scope="row"><button type="button" class="linkish" data-pick-node="${escapeHtml(node.id)}">${label}</button></th>
+<th scope="row"><button type="button" class="linkish" data-pick-node="${escapeHtml(node.id)}">${label}</button><div class="file-links"><code>${escapeHtml(node.id)}</code></div></th>
 <td class="fit">${escapeHtml(node.type || "")}</td>
 <td>${escapeHtml(node.description || "")}</td>
 <td>${escapeHtml(node.sources || "")}</td>
@@ -442,8 +448,8 @@ function renderNetwork(person, section) {
       const from = names.get(edge.from) || edge.from;
       const to = names.get(edge.to) || edge.to;
       return `<tr data-from="${escapeHtml(edge.from || "")}" data-to="${escapeHtml(edge.to || "")}" data-relation="${escapeHtml(edge.relation || "")}">
-<td>${escapeHtml(from)}</td>
-<td>${escapeHtml(to)}</td>
+<td>${escapeHtml(from)}<div class="file-links"><code>${escapeHtml(edge.from || "")}</code></div></td>
+<td>${escapeHtml(to)}<div class="file-links"><code>${escapeHtml(edge.to || "")}</code></div></td>
 <td class="fit">${escapeHtml(edge.relation || "")}</td>
 <td>${escapeHtml(edge.description || "")}</td>
 <td>${escapeHtml(edge.sources || "")}</td>
@@ -451,25 +457,26 @@ function renderNetwork(person, section) {
     })
     .join("");
   const notes = data.meta && data.meta.notes ? `<p>${escapeHtml(data.meta.notes)}</p>` : "";
-  const asOfBits = [];
-  if (data.meta?.as_of_primary) {
-    asOfBits.push(bi(`主要时点 ${data.meta.as_of_primary}`, `Primary date ${data.meta.as_of_primary}`));
-  }
-  if (data.meta?.as_of_subsequent_events) {
-    asOfBits.push(
-      bi(`其后事项至 ${data.meta.as_of_subsequent_events}`, `Later events through ${data.meta.as_of_subsequent_events}`),
-    );
-  }
-  const asOf = asOfBits.length ? `<p class="note">${asOfBits.join(" · ")}</p>` : "";
+  const asOf = data.meta
+    ? `<p class="note">${escapeHtml(
+        [data.meta.as_of_primary && `as of ${data.meta.as_of_primary}`, data.meta.as_of_subsequent_events && `later events ${data.meta.as_of_subsequent_events}`]
+          .filter(Boolean)
+          .join(" · "),
+      )}</p>`
+    : "";
   return {
     nodes: nodes.length,
     edges: edges.length,
     meta: data.meta || {},
     html: `<section class="page-section" id="network">
 <h2>${bi(section.zh, section.en)}</h2>
-<p class="note">${bi("点一个人名或公司名，只看与它相连的关系。", "Choose a name to see only the ties that touch it.")}</p>
+<p class="note">${bi(
+      `节点 ${nodes.length}，关系 ${edges.length}。下表来自 network.json。点一个人名或公司名，只留下与它相连的边。`,
+      `${nodes.length} nodes, ${edges.length} ties. The tables are network.json. Choose a name to keep only the ties that touch it.`,
+    )}</p>
 ${notes}
 ${asOf}
+${fileLinks([rel, `${person.id}/${section.dir}/network.md`, `${person.id}/${section.dir}/README.md`, `${person.id}/${section.dir}/SOURCES.md`])}
 <div class="bars" role="img" aria-label="${person.id} nodes by type">${bars}</div>
 <div class="toolbar">
 <div class="filters">${typeButtons}</div>
@@ -484,7 +491,6 @@ ${asOf}
 <thead><tr><th>${bi("从", "From")}</th><th>${bi("到", "To")}</th><th class="fit">${bi("关系", "Relation")}</th><th>${bi("说明", "Note")}</th><th>${bi("来源", "Source")}</th></tr></thead>
 <tbody>${edgeRows}</tbody>
 </table></div>
-${sourcesBlock(person, section)}
 </section>`,
   };
 }
@@ -495,17 +501,13 @@ function stat(n, zhUnit, enUnit, zhLabel, enLabel) {
 
 function portraitFigure(person, prefix) {
   const file = `${prefix}assets/portraits/${path.posix.basename(person.portrait)}`;
-  const credits = (person.credits || [])
-    .map(
-      (item) =>
-        `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.label)}</a>`,
-    )
-    .join(" · ");
+  const credit = person.creditLine ? `<p class="credit-line">${escapeHtml(person.creditLine)}</p>` : "";
   return `<figure class="portrait">
 <img src="${file}" alt="${escapeHtml(person.altZh)}" data-alt-zh="${escapeHtml(person.altZh)}" data-alt-en="${escapeHtml(person.altEn)}" width="${person.portraitWidth}" height="${person.portraitHeight}">
 <figcaption>
 <p class="caption">${bi(person.captionZh, person.captionEn)}</p>
-${credits ? `<p class="caption">${credits}</p>` : ""}
+${credit}
+<p class="file-links"><a href="${blob(`${person.id}/assets/portraits/ATTRIBUTION.md`)}">ATTRIBUTION.md</a></p>
 </figcaption>
 </figure>`;
 }
@@ -524,16 +526,16 @@ function buildPerson(person, counts) {
   });
   const stats = [
     stat(counts.timeline, "条", "entries", "人生履历", "Life timeline"),
-    stat(counts.investments, "笔", "", "逐笔投资", "Investments"),
+    stat(counts.investments, "份", "files", "逐笔投资", "Investment files"),
     person.id === "charles-munger"
-      ? stat(counts.letters, "篇", "", `文稿 · Wesco ${counts.wesco}，文章 ${counts.essays}`, `Writings · Wesco ${counts.wesco}, essays ${counts.essays}`)
-      : stat(counts.letters, "封", "", "已整理股东信", "Letters"),
+      ? stat(counts.letters, "篇", "pieces", `文稿 · Wesco ${counts.wesco}，文章 ${counts.essays}`, `Writings · Wesco ${counts.wesco}, essays ${counts.essays}`)
+      : stat(counts.letters, "封", "letters", "已整理股东信", "Letter notes"),
     stat(counts.people, "位", "people", "人物档案", "People profiles"),
     stat(counts.nodes, "个", "nodes", `节点 · ${counts.edges} 条关系`, `Nodes · ${counts.edges} ties`),
     stat(counts.talks, "场", "talks", "访谈与大会", "Talks and meetings"),
   ];
   if (person.id === "warren-buffett") {
-    stats.push(stat(counts.lunches, "场", "", "慈善午餐", "Charity lunches"));
+    stats.push(stat(counts.lunches, "份", "files", "慈善午餐档案", "Charity-lunch files"));
   }
   const main = `<article class="hero">
 ${portraitFigure(person, "../")}
@@ -575,51 +577,140 @@ function countFiles(person) {
   return counts;
 }
 
-function countChip(n, zh, en) {
-  return `<li><strong>${n}</strong> ${bi(zh, en)}</li>`;
+function homeCard(person, summary) {
+  const bits = [
+    [summary.timeline, "履历", "Timeline"],
+    [summary.investments, "投资", "Investments"],
+    person.id === "charles-munger"
+      ? [`${summary.wesco}+${summary.essays}`, "文稿", "Writings"]
+      : [summary.letters, "股东信", "Letters"],
+    [summary.people, "人物", "People"],
+    [`${summary.nodes}/${summary.edges}`, "关系", "Network"],
+    [summary.talks, "讲话", "Talks"],
+  ];
+  if (person.id === "warren-buffett") bits.push([summary.lunches, "午餐", "Lunches"]);
+  const chips = bits
+    .map(
+      ([n, zh, en], index) =>
+        `<span class="home-chip" style="--chip:${["#FF6A13", "#FF2D78", "#7B4DFF", "#1E7BFF", "#00B8A9", "#FFB400", "#FF6A13"][index]}"><b>${n}</b> ${bi(zh, en)}</span>`,
+    )
+    .join("");
+  const kickerZh = person.homeKickerZh || person.kickerZh;
+  const kickerEn = person.homeKickerEn || person.kickerEn;
+  return `<a class="home-card" href="${person.id}/" style="--card:${person.cardAccent}">
+<img src="assets/portraits/${path.posix.basename(person.portrait)}" alt="${escapeHtml(person.altZh)}" data-alt-zh="${escapeHtml(person.altZh)}" data-alt-en="${escapeHtml(person.altEn)}" width="${person.portraitWidth}" height="${person.portraitHeight}">
+<div>
+<p class="home-kicker">${bi(kickerZh, kickerEn)}</p>
+<h2>${bi(person.nameZh, person.nameEn)}</h2>
+<p class="home-blurb">${bi(person.blurbZh, person.blurbEn)}</p>
+<p class="home-chips">${chips}</p>
+<p class="home-go">${bi("阅读", "Read")} →</p>
+</div>
+</a>`;
 }
 
 function buildHome(summaries) {
-  const cards = PEOPLE.map((person) => {
-    const summary = summaries[person.id];
-    const chips = [
-      countChip(summary.timeline, "条履历", "timeline"),
-      countChip(summary.investments, "笔投资", "investments"),
-      person.id === "charles-munger"
-        ? `${countChip(summary.wesco, "封 Wesco 信", "Wesco letters")}${countChip(summary.essays, "篇文章", "essays")}`
-        : countChip(summary.letters, "封股东信", "letters"),
-      countChip(summary.people, "位人物", "people"),
-      countChip(summary.talks, "场讲话", "talks"),
-    ];
-    if (person.id === "warren-buffett") chips.push(countChip(summary.lunches, "场午餐", "lunches"));
-    chips.push(countChip(`${summary.nodes}/${summary.edges}`, "关系", "network"));
-    return `<a class="card" href="${person.id}/" style="--accent:${person.accent}">
-<img src="assets/portraits/${path.posix.basename(person.portrait)}" alt="${escapeHtml(person.altZh)}" data-alt-zh="${escapeHtml(person.altZh)}" data-alt-en="${escapeHtml(person.altEn)}">
-<div>
-<p class="kicker">${bi(person.kickerZh, person.kickerEn)}</p>
-<h2>${bi(person.nameZh, person.nameEn)}</h2>
-<p class="card-blurb">${bi(person.blurbZh, person.blurbEn)}</p>
-<ul class="counts">${chips.join("")}</ul>
-<p class="go">${bi("阅读", "Read")}</p>
-</div>
-</a>`;
-  }).join("");
-  const main = `<div class="home">
-<p class="kicker">People Atlas</p>
-<h1>${bi("人物目录", "People")}</h1>
-<p class="home-lead">${bi(
-    "沃伦·巴菲特与查理·芒格的公开履历、投资和文字，逐条注明出处。",
-    "Public timelines, investments, and writings of Warren Buffett and Charles Munger, each note tied to a source.",
-  )}</p>
-<div class="cards">${cards}</div>
-</div>`;
-  return shell({
-    depth: 0,
-    title: "人物目录 · People Atlas",
-    canonical: canonical("/"),
-    crumb: bi("人物目录", "People"),
-    main,
+  const cards = PEOPLE.map((person) => homeCard(person, summaries[person.id])).join("");
+  return `<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人物目录 · People Atlas</title>
+<link rel="canonical" href="${escapeHtml(canonical("/"))}">
+<link rel="icon" href="assets/favicon.svg">
+<script>
+try {
+  var stored = localStorage.getItem("atlas-lang");
+  if (stored === "en" || stored === "zh") {
+    document.documentElement.dataset.lang = stored;
+    document.documentElement.lang = stored === "en" ? "en" : "zh-Hans";
+  }
+} catch (err) {}
+</script>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #fff; color: #111; line-height: 1.6; }
+.zh { display: inline; } .en { display: none; }
+html[data-lang="en"] .zh { display: none; }
+html[data-lang="en"] .en { display: inline; }
+.app-header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #e5e5e5; }
+.header-row { max-width: 1320px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 24px; }
+.brand { font-size: 17px; font-weight: 700; color: #111; text-decoration: none; }
+.crumb { flex: 1; margin: 0; color: #6D28D9; font-weight: 500; }
+.lang-toggle { display: flex; gap: 3px; border: 1px solid #d4d4d4; border-radius: 7px; padding: 2px; background: #f8f8f8; }
+.lang-toggle button { border: 0; background: transparent; padding: 5px 13px; border-radius: 5px; cursor: pointer; font-weight: 600; color: #6D28D9; }
+.lang-toggle button[aria-pressed="true"] { background: #111; color: #fff; }
+.github-link { font-size: 13px; color: #111; font-weight: 600; text-decoration: none; opacity: 0.7; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 48px 24px 32px; }
+.page-kicker { margin: 0 0 8px; color: #7C3AED; font-size: 14px; font-weight: 600; }
+h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; }
+.lead { max-width: 46rem; color: #333; margin: 0 0 28px; }
+.home-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; }
+.home-card { display: grid; grid-template-columns: 148px 1fr; gap: 18px; text-decoration: none; color: inherit; background: #fff; border: 1px solid #e5e5e5; border-top: 4px solid var(--card, #FF6A13); border-radius: 16px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+.home-card img { width: 148px; height: 188px; object-fit: cover; object-position: top; border-radius: 12px; }
+.home-kicker { margin: 0 0 6px; color: var(--card, #7C3AED); font-size: 13px; font-weight: 700; }
+.home-card h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+.home-blurb { margin: 0 0 12px; color: #333; font-size: 14px; line-height: 1.5; }
+.home-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.home-chip { background: var(--chip); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+.home-chip b { font-size: 14px; }
+.home-go { margin: 14px 0 0; font-weight: 800; color: var(--card, #FF6A13); }
+.foot { padding-top: 8px; color: #444; font-size: 14px; }
+.foot p { margin: 0; }
+.foot a { color: #1E7BFF; font-weight: 700; }
+@media (max-width: 900px) {
+  .github-link { display: none; }
+  .header-row { gap: 12px; padding: 12px 16px; }
+  .wrap { padding: 28px 16px; }
+  h1 { font-size: 32px; }
+  .home-list { grid-template-columns: 1fr; }
+  .home-card { grid-template-columns: 140px 1fr; gap: 14px; align-items: start; }
+  .home-card img { width: 140px; height: 176px; }
+  .home-card h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-row">
+    <a class="brand" href="./">People Atlas</a>
+    <p class="crumb">${bi("人物目录", "People")}</p>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" id="lang-zh" aria-pressed="true">中文</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+    <a class="github-link" href="https://github.com/${REPO}">GitHub</a>
+  </div>
+</header>
+<main class="wrap">
+  <p class="page-kicker">People Atlas</p>
+  <h1>${bi("人物目录", "People")}</h1>
+  <p class="lead">${bi("沃伦·巴菲特与查理·芒格的公开履历、投资和文字，逐条注明出处。", "Public timelines, investments, and writings of Warren Buffett and Charles Munger, each note tied to a source.")}</p>
+  <div class="home-list">${cards}</div>
+</main>
+<footer class="wrap foot">
+  <p><a href="https://github.com/${REPO}/blob/main/LICENSE">CC BY 4.0</a> · <a href="https://github.com/${REPO}">${REPO}</a></p>
+</footer>
+<script>
+const langButtons = { zh: document.getElementById('lang-zh'), en: document.getElementById('lang-en') };
+function setLang(lang) {
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hans';
+  langButtons.zh.setAttribute('aria-pressed', lang === 'zh');
+  langButtons.en.setAttribute('aria-pressed', lang === 'en');
+  localStorage.setItem('atlas-lang', lang);
+  document.querySelectorAll('[data-alt-zh]').forEach((img) => {
+    img.alt = lang === 'en' ? img.dataset.altEn : img.dataset.altZh;
   });
+}
+langButtons.zh.addEventListener('click', () => setLang('zh'));
+langButtons.en.addEventListener('click', () => setLang('en'));
+if (document.documentElement.dataset.lang === 'en') setLang('en');
+</script>
+</body>
+</html>
+`;
 }
 
 function buildMissing() {
@@ -658,6 +749,9 @@ function main() {
     if (person.id === "warren-buffett") {
       counts = buildBuffettApp();
       console.log(`Built interactive Warren Buffett page`);
+    } else if (person.id === "charles-munger") {
+      counts = buildMungerApp();
+      console.log(`Built interactive Charlie Munger page`);
     } else {
       counts = countFiles(person);
       const html = buildPerson(person, counts);
@@ -702,26 +796,45 @@ function main() {
   assert(attribution.includes("2010-05-05"), "Munger attribution lost 2010-05-05");
   assert(attribution.includes("CC BY 2.0"), "Munger attribution lost CC BY 2.0");
   assert(attribution.includes("Charlie Munger 2.jpg"), "Munger attribution lost the Wikimedia file name");
-  assert(mungerHtml.includes("Nick Webb"), "rendered Munger credit lost the photographer");
-  assert(mungerHtml.includes("2010-05-05"), "rendered Munger credit lost the date");
-  assert(mungerHtml.includes("CC BY 2.0"), "rendered Munger credit lost the license name");
-  assert(mungerHtml.includes("https://creativecommons.org/licenses/by/2.0/"), "rendered Munger credit lost the license link");
-  assert(mungerHtml.includes("File:Charlie_Munger_2.jpg"), "rendered Munger credit lost the Wikimedia file");
-  assert(homeHtml.includes("yangwenmai/people-atlas"), "footer still names the old repository");
-  assert(!homeHtml.includes("buffett-atlas"), "public home still names buffett-atlas");
-  assert(!homeHtml.includes("CONTRIBUTING.md"), "home still dumps CONTRIBUTING");
-  assert(!mungerHtml.includes("生产环境基路径") && !homeHtml.includes("生产环境基路径"), "production-base note still public");
-  assert(!mungerHtml.includes("Repository files") && !homeHtml.includes("Repository files"), "repository-file chrome still public");
+  assert(mungerHtml.includes("Nick Webb, 2010-05-05, CC BY 2.0, Wikimedia Commons File:Charlie Munger 2.jpg"), "rendered Munger credit drifted");
   assert(!mungerHtml.includes('id="lunches"'), "Munger page must not invent a lunches section");
+  assert(!mungerHtml.includes("#6e4426"), "Munger page must not use the old brown");
+  assert(mungerHtml.includes("https://www.youtube.com/embed/9VVPO3KWj3A"), "official Daily Journal embed missing");
+  assert(!mungerHtml.includes("youtube.com/embed/GcWYv6vy80Y"), "unofficial 2015 video was embedded");
+  assert(mungerHtml.includes("https://www.youtube.com/watch?v=GcWYv6vy80Y"), "2015 outbound link missing");
+  assert(!/\]\(https?:/.test(mungerHtml), "markdown link leaked into the Munger page");
   assert(buffett.timeline === 53, `Buffett timeline ${buffett.timeline}, expected 53`);
   assert(buffett.investments === 30, `Buffett investments ${buffett.investments}`);
   assert(buffett.letters === 29, `Buffett letters ${buffett.letters}`);
   assert(buffett.people === 20, `Buffett people ${buffett.people}`);
   assert(buffett.nodes === 151 && buffett.edges === 203, `Buffett network ${buffett.nodes}/${buffett.edges}`);
-  assert(buffett.talks >= 40, `Buffett talks ${buffett.talks} (should be 33 meetings + interviews from INDEX.md)`);
+  assert(buffett.talks === 42, `Buffett talks ${buffett.talks}, expected 42`);
   assert(buffett.lunches === 21, `Buffett lunches ${buffett.lunches} (21 original Power of One series, excluding 2026 Seat at the Table)`);
-  assert(homeHtml.includes('content="/people-atlas/"') || PRODUCTION_BASE !== "/people-atlas/", "production base missing");
+  assert(homeHtml.includes("<title>人物目录 · People Atlas</title>"), "home title is not the catalog title");
+  assert(homeHtml.includes("沃伦·巴菲特与查理·芒格的公开履历、投资和文字，逐条注明出处。"), "home lede drifted");
+  assert(homeHtml.includes("Public timelines, investments, and writings of Warren Buffett and Charles Munger, each note tied to a source."), "home English lede drifted");
+  assert(homeHtml.includes("伯克希尔的履历、投资、股东信与公开讲话。"), "Buffett card blurb missing");
+  assert(homeHtml.includes("日报与 Wesco 的履历、投资、本人文字与公开讲话。"), "Munger card blurb missing");
+  assert(homeHtml.includes("查理·芒格与日报"), "Munger card kicker drifted");
+  assert(homeHtml.includes(">阅读<") && homeHtml.includes(">Read<"), "home entry is not 阅读 / Read");
+  assert(homeHtml.includes("--card:#FF6A13") && homeHtml.includes("--card:#00B8A9"), "home cards lost their distinct accents");
+  assert(!homeHtml.includes("人物图集"), "home still says 人物图集");
+  assert(!homeHtml.includes("已经整理好"), "home still uses the archive-status lede");
+  assert(!homeHtml.includes("进入"), "home still says 进入");
+  assert(!homeHtml.includes("档案写在"), "home still explains where the markdown lives");
+  assert(!homeHtml.includes("Markdown"), "home still mentions Markdown");
   assert(homeHtml.includes("warren-buffett/") && homeHtml.includes("charles-munger/"), "home is missing a person");
+  assert(homeHtml.includes("yangwenmai/people-atlas"), "home footer lost the repository");
+  assert(homeHtml.includes("CC BY 4.0"), "home footer lost the license");
+  assert((homeHtml.match(/CC BY 4\.0/g) || []).length === 1, "home footer is no longer a single license line");
+  assert(!homeHtml.includes("buffett-atlas"), "home still mentions the old repository");
+  assert(!homeHtml.includes("CONTRIBUTING"), "home still links the contributor guide");
+  assert(!homeHtml.includes("生产环境"), "home still explains the production path");
+  assert(!homeHtml.includes("#6e4426"), "home still uses the old brown");
+  assert(!homeHtml.includes("#b8431f") && !homeHtml.includes("#7c2d12"), "home still uses the paper-theme accent");
+  assert(mungerHtml.includes("1962 起"), "Munger spans lost the Wheeler mark");
+  assert(mungerHtml.includes("买入价格、买入日"), "Munger spans lost the BYD gap");
+  assert(mungerHtml.includes("1997 年 1 月"), "Munger spans lost the Costco caveat");
   assert(fs.existsSync(path.join(dist, "assets", "portraits", "charlie-munger-2010.jpg")), "Munger portrait was not copied");
   console.log(`Built ${dist}`);
   console.log(`production base ${PRODUCTION_BASE}`);
