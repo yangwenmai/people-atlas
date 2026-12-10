@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseFrontMatter, parseTimeline } from "./markdown.mjs";
+import { parseFrontMatter, parseTimeline, renderInline } from "./markdown.mjs";
 
 const siteDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(siteDir, "..");
@@ -42,12 +42,12 @@ function buildTimelineData() {
       id: index + 1,
       date: event.date,
       year: event.year,
-      title: event.fields.zhTitle || event.date,
-      titleEn: event.fields.enTitle || event.fields.zhTitle || event.date,
-      note: event.fields.zhNote || "",
-      noteEn: event.fields.enNote || "",
-      source: event.fields.source || "",
-      extra: event.fields.extra || []
+      title: renderInline(event.fields.zhTitle || event.date),
+      titleEn: event.fields.enTitle ? renderInline(event.fields.enTitle) : "",
+      note: renderInline(event.fields.zhNote || ""),
+      noteEn: event.fields.enNote ? renderInline(event.fields.enNote) : "",
+      source: renderInline(event.fields.source || ""),
+      extra: (event.fields.extra || []).map((line) => renderInline(line))
     }))
   };
 }
@@ -92,7 +92,6 @@ function buildInvestmentsData() {
       statusEn: spanInfo.status === "持有中" ? "Held" : spanInfo.status === "已退出" ? "Exited" : "Unclear",
       segments: spanInfo.segments,
       firstStart,
-      body: parsed.body
     };
   });
 
@@ -241,7 +240,6 @@ function buildPeopleData() {
             credit: portrait.credit
           }
         : null,
-      body: parsed.body
     };
   });
 
@@ -432,7 +430,6 @@ function buildLunchesData() {
               caption: photo.caption
             }
           : null,
-        body: parsed.body
       };
     });
 
@@ -486,6 +483,84 @@ export function buildBuffettData() {
       edges: network.edges.length,
       talks: talks.count,
       lunches: lunches.count
+    },
+    page: {
+      title: "沃伦·巴菲特 · Warren Buffett · People Atlas",
+      nameZh: "沃伦·巴菲特",
+      nameEn: "Warren Buffett",
+      kickerZh: "沃伦·巴菲特与伯克希尔",
+      kickerEn: "Warren Buffett & Berkshire Hathaway",
+      portrait: "./warren-buffett/assets/portraits/warren-buffett-2015-selectusa-cropped.jpg",
+      portraitAlt: "Warren Buffett",
+      portraitSource: "https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg",
+      portraitCredit: "沃伦·巴菲特在 2015 年 SelectUSA Investment Summit。美国国际贸易局，2015-04-17。公有领域（美国联邦政府作品，17 U.S.C. § 105）。经 Wikimedia Commons。",
+      ledeZh: "沃伦·巴菲特 1930 年 8 月 30 日生于内布拉斯加州奥马哈，2026 年 12 月 1 日去世，享年 96 岁。1965 年，他的合伙基金取得伯克希尔控制权；1967 年买入 National Indemnity 后，保险成为日后底座。",
+      ledeEn: "Warren Buffett was born in Omaha, Nebraska on August 30, 1930, and passed away on December 1, 2026, at age 96. In 1965, his partnership fund took control of Berkshire; in 1967, after acquiring National Indemnity, insurance became the future foundation.",
+      milestones: [
+        { date: "1930-08-30", zh: "在奥马哈出生", en: "Born in Omaha" },
+        { date: "1956", zh: "成立最早的三只基金", en: "First partnerships" },
+        { date: "1965", zh: "取得伯克希尔控制权", en: "Took control" },
+        { date: "1967 初", zh: "买入 National Indemnity", en: "Bought NICO" },
+        { date: "2006-06-26", zh: "向盖茨基金会作出捐赠承诺", en: "Giving pledge" },
+        { date: "2025-05-03", zh: "推荐 Greg Abel 出任 CEO", en: "Named successor" },
+        { date: "2026-12-01", zh: "去世，享年 96 岁", en: "Passed away" },
+      ],
+      careerLabels: ["1930", "1956", "1970", "1990", "2008", "2023", "2026 · 96岁"],
+      careerDots: [
+        { label: "1930-08-30", pct: 0, color: "#FF6A13", title: "1930-08-30 · 0岁" },
+        { label: "1956", pct: 27, color: "#FF2D78", title: "1956 · 25岁" },
+        { label: "1965", pct: 36, color: "#7B4DFF", title: "1965 · 34岁" },
+        { label: "1967", pct: 39, color: "#7B4DFF", title: "1967 · 36岁" },
+        { label: "1970", pct: 42, color: "#7B4DFF", title: "1970 · 39岁" },
+        { label: "1990", pct: 62, color: "#1E7BFF", title: "1990 · 59岁" },
+        { label: "2006", pct: 79, color: "#00B8A9", title: "2006-06-26 · 75岁" },
+        { label: "2008", pct: 81, color: "#00B8A9", title: "2008 · 77岁" },
+        { label: "2023", pct: 97, color: "#FFB400", title: "2023 · 92岁" },
+        { label: "2025", pct: 99, color: "#FFB400", title: "2025-05-03 · 94岁" },
+        { label: "2026-12-01", pct: 100, color: "#FFB400", title: "2026-12-01 · 96岁" },
+      ],
+      showEventAges: true,
+      birthDate: "1930-08-30",
+      eras: [
+        { name: "少年与求学", en: "Youth and schooling", span: "1930–1955", from: 1930, to: 1956 },
+        { name: "合伙基金时代", en: "The partnership years", span: "1956–1969", from: 1956, to: 1970 },
+        { name: "伯克希尔成形", en: "Berkshire takes shape", span: "1970–1989", from: 1970, to: 1990 },
+        { name: "扩张与危机", en: "Expansion and crisis", span: "1990–2007", from: 1990, to: 2008 },
+        { name: "巨头与传承", en: "Scale and succession", span: "2008–2022", from: 2008, to: 2023 },
+        { name: "告别与交接", en: "Farewell and handover", span: "2023–2026", from: 2023, to: 2027 },
+      ],
+      statsCards: [
+        { n: "96", unitZh: "岁", unitEn: "years", labelZh: "享年", labelEn: "Age" },
+        { n: String(timeline.count), unitZh: "条", unitEn: "", labelZh: "人生履历", labelEn: "Timeline" },
+        { n: String(investments.count), unitZh: "份", unitEn: "", labelZh: "逐笔投资", labelEn: "Investments" },
+        { n: String(letters.count), unitZh: "封", unitEn: "", labelZh: `股东信·${letters.count}封整理`, labelEn: `Letters·${letters.count} noted` },
+        { n: String(people.count), unitZh: "位", unitEn: "", labelZh: "人物档案", labelEn: "People" },
+        { n: String(network.nodes.length), unitZh: "个", unitEn: "", labelZh: `节点·${network.edges.length}边`, labelEn: `Nodes·${network.edges.length}` },
+        { n: String(talks.count), unitZh: "场", unitEn: "", labelZh: `年会 ${talks.meetings} · 访谈 ${talks.interviews}`, labelEn: `${talks.meetings} Meetings · ${talks.interviews} Interviews` },
+        { n: String(lunches.count), unitZh: "场", unitEn: "", labelZh: "慈善午餐", labelEn: "Lunches" },
+      ],
+      peopleGroups: [
+        { id: 0, name: "老师与合伙人", en: "Teachers & Partners" },
+        { id: 1, name: "经营与投资团队", en: "Management & Investment Team" },
+        { id: 2, name: "合作过的企业家", en: "Business Partners" },
+        { id: 3, name: "朋友与家人", en: "Friends & Family" },
+      ],
+      axis: {
+        start: 1950,
+        end: 2027,
+        ticks: [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2027],
+        majors: [1950, 1970, 1990, 2010, 2027],
+      },
+      network: {
+        hubId: "berkshire-hathaway",
+        hubShort: "伯克希尔",
+        hubColor: "#FFB400",
+        collapseType: "子公司",
+      },
+      talkFilters: [
+        { type: "股东大会", zh: "股东大会", en: "Meetings", count: talks.meetings },
+        { type: "访谈", zh: "访谈", en: "Interviews", count: talks.interviews },
+      ],
     },
     timeline,
     investments,

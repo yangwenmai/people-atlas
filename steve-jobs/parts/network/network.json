@@ -1,0 +1,255 @@
+{
+  "meta": {
+    "title": "Steve Jobs institutional network (first pass)",
+    "title_zh": "乔布斯相关机构关系网（初稿）",
+    "as_of_primary": "mixed; each edge carries its own source date",
+    "as_of_subsequent_events": "Jobs died 2011-10-05; resigned as Apple CEO and became chairman 2011-08-24; Disney completed Pixar acquisition 2006-05-05; Apple completed NeXT acquisition 1997-02-04",
+    "currency": "USD when amounts appear in sources",
+    "node_count": 14,
+    "edge_count": 20,
+    "notes": "Not a complete legal org chart or product list. Centered on Jobs's founding roles, offices, and holdings.",
+    "source_labels": "See SOURCES.md and the source field on each node and edge."
+  },
+  "nodes": [
+    {
+      "id": "steve-jobs",
+      "name": "史蒂夫·乔布斯（Steve Jobs / Steven P. Jobs）",
+      "type": "人物",
+      "description": "苹果共同创始人。1997 年起任苹果董事，先后任临时首席执行官、首席执行官，2011-08-24 起任董事会主席；2011-10-05 去世（苹果董事会声明）。出生年份见于国会图书馆规范档 1955–2011；月日与地点本版未核到一手书面记录。",
+      "sources": "斯坦福 2005 准备稿；苹果新闻室 2011-08-24、2011-10-05；2009 年委托书；LOC n87883336"
+    },
+    {
+      "id": "steve-wozniak",
+      "name": "史蒂夫·沃兹尼亚克（Steve Wozniak / Woz）",
+      "type": "人物",
+      "description": "乔布斯 2005 年演讲中称与他在父母车库里创办苹果，当时乔布斯 20 岁。",
+      "sources": "斯坦福 2005 准备稿"
+    },
+    {
+      "id": "laurene-powell-jobs",
+      "name": "劳伦（Laurene；董事会声明中称 his wife, Laurene）",
+      "type": "人物",
+      "description": "乔布斯在 2005 年演讲中称与 Laurene 组成家庭；苹果董事会 2011-10-05 声明称她为他的妻子。",
+      "sources": "斯坦福 2005 准备稿；苹果董事会 2011-10-05 声明"
+    },
+    {
+      "id": "tim-cook",
+      "name": "蒂姆·库克（Timothy D. Cook）",
+      "type": "人物",
+      "description": "2009 年与 2011 年乔布斯休假期间受命负责日常运营；2011-08-24 起任苹果首席执行官并进入董事会。",
+      "sources": "2009-01-14、2011-01-17 致员工邮件；2011-08-24 辞职信与 8-K"
+    },
+    {
+      "id": "gil-amelio",
+      "name": "吉尔伯特·阿梅里奥（Gilbert F. Amelio）",
+      "type": "人物",
+      "description": "1996-12-20 时任苹果董事长兼首席执行官；宣布收购 NeXT 时，乔布斯将向他汇报。",
+      "sources": "1996-12-20 8-K 所附新闻稿"
+    },
+    {
+      "id": "ed-catmull",
+      "name": "埃德温·卡姆尔（Ed Catmull）",
+      "type": "人物",
+      "description": "2006 年迪士尼新闻稿中的皮克斯总裁；收购完成后任新的皮克斯与迪士尼动画工作室总裁。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "id": "john-lasseter",
+      "name": "约翰·拉塞特（John Lasseter）",
+      "type": "人物",
+      "description": "2006 年迪士尼新闻稿中的皮克斯执行副总裁；收购完成后任动画工作室首席创意官，并向艾格汇报。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "id": "robert-iger",
+      "name": "罗伯特·艾格（Robert A. Iger）",
+      "type": "人物",
+      "description": "2006 年宣布并完成收购皮克斯时，任迪士尼总裁兼首席执行官。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "id": "apple",
+      "name": "Apple Inc.（苹果公司；其间曾用 Apple Computer, Inc.）",
+      "type": "公司",
+      "description": "乔布斯参与创立的公司。苹果官方把创立日写作 1976-04-01。他于约 30 岁时离开，1996 年末随收购 NeXT 的宣布回到公司，2011-10-05 去世时任董事会主席。",
+      "sources": "苹果 2026-03-12 新闻稿；斯坦福准备稿；1996-12-20 8-K；2011-08-24 8-K；2011-10-05 董事会声明"
+    },
+    {
+      "id": "next",
+      "name": "NeXT Software, Inc.（NeXT）",
+      "type": "公司",
+      "description": "乔布斯离开苹果后创办，1996 年新闻稿称其为董事长兼首席执行官；1997-02-04 被苹果收购。总部位于加利福尼亚州 Redwood City（1997 年 10-K）。",
+      "sources": "斯坦福准备稿；1996-12-20 8-K；1997 年 10-K"
+    },
+    {
+      "id": "pixar",
+      "name": "Pixar Animation Studios（皮克斯）",
+      "type": "公司",
+      "description": "乔布斯 2005 年称离开苹果后五年内创办，并制作《玩具总动员》。1997 年苹果 10-K 与 2006 年迪士尼新闻稿称他为董事长兼首席执行官。2006-05-05 被迪士尼收购。",
+      "sources": "斯坦福准备稿；1997 年 10-K；迪士尼 2006 年新闻稿；Schedule 13D"
+    },
+    {
+      "id": "disney",
+      "name": "The Walt Disney Company（沃尔特·迪士尼公司）",
+      "type": "公司",
+      "description": "2006-05-05 完成对皮克斯的收购。乔布斯进入董事会，并在 13D 中披露受益持有 138,000,007 股普通股，约 6.3%。",
+      "sources": "迪士尼 2006-05-05 新闻稿；Schedule 13D"
+    },
+    {
+      "id": "reed-college",
+      "name": "Reed College（里德学院）",
+      "type": "其他机构",
+      "description": "乔布斯 2005 年演讲称，在此读了六个月后退学，又作为旁听生待了大约十八个月，并旁听书法课。入学与退学的日历年，演讲没有写出。",
+      "sources": "斯坦福 2005 准备稿"
+    },
+    {
+      "id": "stanford-university",
+      "name": "Stanford University（斯坦福大学）",
+      "type": "其他机构",
+      "description": "乔布斯于 2005-06-12 在此发表毕业典礼演讲。他在准备稿中说自己从未大学毕业。这不是校友关系。",
+      "sources": "斯坦福大学所载准备稿"
+    }
+  ],
+  "edges": [
+    {
+      "from": "steve-jobs",
+      "to": "steve-wozniak",
+      "relation": "共同创立",
+      "description": "乔布斯 2005 年演讲：与 Woz 在父母车库里创办苹果，当时他 20 岁。",
+      "sources": "斯坦福 2005 准备稿"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "apple",
+      "relation": "共同创立 / 任职",
+      "description": "1976 年参与创立；约 30 岁时离开；1996-12-20 宣布回到苹果，1997 年起任董事，先后任临时首席执行官、首席执行官，2011-08-24 起任董事会主席，直至 2011-10-05 去世。",
+      "sources": "苹果官方创立日；斯坦福准备稿；1996–2011 年苹果新闻稿与 8-K、委托书"
+    },
+    {
+      "from": "steve-wozniak",
+      "to": "apple",
+      "relation": "共同创立",
+      "description": "乔布斯口述中的共同创办人。苹果 2026 年五十周年稿写出创立日，但该段未点名沃兹尼亚克。",
+      "sources": "斯坦福 2005 准备稿；苹果 2026-03-12 新闻稿"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "next",
+      "relation": "创立 / 任职",
+      "description": "离开苹果后创办；1996-12-20 苹果新闻稿称其为 NeXT 董事长兼首席执行官，直至 1997-02-04 被收购。",
+      "sources": "斯坦福准备稿；1996-12-20 8-K；1997 年 10-K"
+    },
+    {
+      "from": "apple",
+      "to": "next",
+      "relation": "收购",
+      "description": "1996-12-20 宣布友好收购；1997-02-04 取得全部已发行股份。对价在不同官方文件中的数字见时间线，此处不改算。",
+      "sources": "1996-12-20 8-K；1997 年 10-K"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "pixar",
+      "relation": "任职 / 持股",
+      "description": "1997 年 10-K 与 2006 年迪士尼新闻稿称其为董事长兼首席执行官。2006-01-24 稿称他约持有 50.6% 已发行皮克斯股份；13D 称生效时持有 60,000,002 股。",
+      "sources": "1997 年 10-K；迪士尼 2006-01-24 新闻稿；Schedule 13D"
+    },
+    {
+      "from": "disney",
+      "to": "pixar",
+      "relation": "收购",
+      "description": "2006-01-24 宣布全部换股收购，2006-05-05 完成，皮克斯成为迪士尼全资子公司。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿；Schedule 13D"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "disney",
+      "relation": "持股 / 任职",
+      "description": "2006-05-05 起进入迪士尼董事会（非独立董事），并受益持有 138,000,007 股普通股，约 6.3%。",
+      "sources": "迪士尼 2006-05-05 新闻稿；Schedule 13D"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "laurene-powell-jobs",
+      "relation": "婚姻",
+      "description": "2005 年演讲称与 Laurene 组成家庭；2011-10-05 董事会声明称她为他的妻子。结婚日未在已核一手文本中出现。",
+      "sources": "斯坦福 2005 准备稿；苹果董事会 2011-10-05 声明"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "tim-cook",
+      "relation": "继任安排",
+      "description": "2009 年与 2011 年休假期间请库克负责日常运营；2011-08-24 辞职信强烈建议任命他为首席执行官。",
+      "sources": "2009-01-14、2011-01-17 邮件；2011-08-24 辞职信"
+    },
+    {
+      "from": "tim-cook",
+      "to": "apple",
+      "relation": "任职",
+      "description": "2011-08-24 起任首席执行官并进入董事会；此前为首席运营官（董事会新闻稿）。",
+      "sources": "2011-08-24 董事会新闻稿与 8-K"
+    },
+    {
+      "from": "gil-amelio",
+      "to": "apple",
+      "relation": "任职",
+      "description": "1996-12-20 新闻稿中的苹果董事长兼首席执行官。",
+      "sources": "1996-12-20 8-K 所附新闻稿"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "gil-amelio",
+      "relation": "汇报",
+      "description": "1996-12-20 宣布：乔布斯回到苹果后，向阿梅里奥汇报。",
+      "sources": "1996-12-20 8-K 所附新闻稿"
+    },
+    {
+      "from": "ed-catmull",
+      "to": "pixar",
+      "relation": "任职",
+      "description": "2006 年宣布收购时的皮克斯总裁。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "from": "john-lasseter",
+      "to": "pixar",
+      "relation": "任职",
+      "description": "2006 年宣布收购时的皮克斯执行副总裁。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "from": "ed-catmull",
+      "to": "disney",
+      "relation": "任职",
+      "description": "收购完成后任新的皮克斯与迪士尼动画工作室总裁，向艾格与 Dick Cook 汇报。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "from": "john-lasseter",
+      "to": "disney",
+      "relation": "任职",
+      "description": "收购完成后任动画工作室首席创意官，并任幻想工程首席创意顾问，直接向艾格汇报。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "from": "robert-iger",
+      "to": "disney",
+      "relation": "任职",
+      "description": "2006 年宣布并完成收购时的总裁兼首席执行官。",
+      "sources": "迪士尼 2006-01-24、2006-05-05 新闻稿"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "reed-college",
+      "relation": "求学",
+      "description": "据 2005 年演讲：入学六个月后退学，又旁听约十八个月，包括书法课。日历年未写出。",
+      "sources": "斯坦福 2005 准备稿"
+    },
+    {
+      "from": "steve-jobs",
+      "to": "stanford-university",
+      "relation": "讲话",
+      "description": "2005-06-12 在毕业典礼上发表讲话。不是校友关系。",
+      "sources": "斯坦福大学所载准备稿"
+    }
+  ]
+}
