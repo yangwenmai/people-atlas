@@ -177,15 +177,16 @@ async function runMobileChecks(page, lang, baseUrl) {
   await page.waitForTimeout(400);
 
   const result = await page.evaluate(() => {
+    const clipBad = [];
+    const dotBad = [];
     const lines = [...document.querySelectorAll(".home-mobile-stats")];
-    const bad = [];
     for (const el of lines) {
       if (el.scrollWidth > el.clientWidth + 1) {
-        bad.push({ who: el.closest(".home-node")?.dataset.person || "?", sw: el.scrollWidth, cw: el.clientWidth });
+        clipBad.push({ who: el.closest(".home-node")?.dataset.person || "?", sw: el.scrollWidth, cw: el.clientWidth });
       }
       for (const unit of el.querySelectorAll(".home-mobile-stat-unit")) {
         if (unit.scrollWidth > unit.clientWidth + 1) {
-          bad.push({
+          clipBad.push({
             who: el.closest(".home-node")?.dataset.person || "?",
             stat: unit.textContent.trim().slice(0, 28),
             sw: unit.scrollWidth,
@@ -193,15 +194,60 @@ async function runMobileChecks(page, lang, baseUrl) {
           });
         }
       }
+      const units = [...el.querySelectorAll(".home-mobile-stat-unit")];
+      const rects = units.map((u) => {
+        const r = u.getBoundingClientRect();
+        return { el: u, top: r.top, left: r.left, right: r.right, text: u.textContent.trim() };
+      });
+      const sorted = [...rects].sort((a, b) => a.top - b.top || a.left - b.left);
+      const visual = [];
+      for (const r of sorted) {
+        const line = visual.find((ln) => Math.abs(ln.top - r.top) <= 3);
+        if (line) line.items.push(r);
+        else visual.push({ top: r.top, items: [r] });
+      }
+      for (const ln of visual) {
+        ln.items.sort((a, b) => a.left - b.left);
+        const first = ln.items[0];
+        if (first.el.classList.contains("home-mobile-stat-unit--sep")) {
+          dotBad.push({ who: el.closest(".home-node")?.dataset.person || "?", issue: "line-starts-with-dot" });
+        }
+      }
+      for (const row of el.innerText.split("\n").map((s) => s.trim()).filter(Boolean)) {
+        const norm = row.replace(/\s+/g, " ").trim();
+        if (norm.startsWith("·") || norm.endsWith("·")) {
+          dotBad.push({ who: el.closest(".home-node")?.dataset.person || "?", issue: "middot-edge", line: norm.slice(0, 48) });
+        }
+      }
     }
-    return bad;
+
+    const topBad = [];
+    const oneLine = (el) => {
+      if (!el || el.offsetParent === null) return true;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+      if (!rects.length) return true;
+      const tops = new Set(rects.map((r) => Math.round(r.top)));
+      return tops.size <= 1;
+    };
+    if (!oneLine(document.querySelector(".header-row .brand"))) topBad.push("brand");
+    for (const btn of document.querySelectorAll(".lang-toggle button")) {
+      if (!oneLine(btn)) topBad.push(`lang-${btn.id}`);
+    }
+    if (!oneLine(document.querySelector(".header-row .github-link"))) topBad.push("github");
+    const crumb = document.querySelector(".header-row .crumb");
+    if (crumb && getComputedStyle(crumb).display !== "none" && !oneLine(crumb)) topBad.push("crumb");
+
+    return { clipBad, dotBad, topBad };
   });
 
-  const label = `390x844 ${lang} mobile stats`;
-  if (result.length) {
-    failures.push(`${label}: clipped ${JSON.stringify(result)}`);
-  } else {
-    console.log(`ok  ${label}  all lines fit`);
+  const label = `390x844 ${lang} mobile`;
+  if (result.clipBad.length) failures.push(`${label}: clipped ${JSON.stringify(result.clipBad)}`);
+  if (result.dotBad.length) failures.push(`${label}: middot line edge ${JSON.stringify(result.dotBad)}`);
+  if (result.topBad.length) failures.push(`${label}: topbar wrap ${result.topBad.join(", ")}`);
+  if (!result.clipBad.length && !result.dotBad.length && !result.topBad.length) {
+    console.log(`ok  ${label}  stats + topbar`);
   }
   return failures;
 }

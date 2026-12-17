@@ -727,27 +727,15 @@ function homeChipRow(person, summary) {
     .join("");
 }
 
-const HOME_MOBILE_EN = {
-  Timeline: "Tl.",
-  Investments: "Inv.",
-  Letters: "Ltr.",
-  Writings: "Wrt.",
-  Companies: "Cos.",
-  People: "Ppl.",
-  Network: "Net.",
-  Talks: "Talks",
-  Lunches: "Lunch",
-};
-
 function homeMobileStats(person, summary) {
   const chips = (person.homeChips || []).slice(0, 4);
-  const bits = chips.map((chip, index) => {
+  const bits = [];
+  chips.forEach((chip, index) => {
     const n = chipValue(summary, chip.key);
-    const label = `${chip.zh}`;
-    const enLabel = HOME_MOBILE_EN[chip.en] || chip.en;
-    const stat = `<span class="home-mobile-stat"><span class="zh">${n}\u00a0${label}</span><span class="en">${n}\u00a0${enLabel}</span></span>`;
-    const sep = index < chips.length - 1 ? `<span class="home-mobile-stat-sep" aria-hidden="true">·</span>` : "";
-    return `<span class="home-mobile-stat-unit">${stat}${sep}</span>`;
+    const stat = `<span class="home-mobile-stat"><span class="zh">${n}\u00a0${chip.zh}</span><span class="en">${n}\u00a0${chip.en}</span></span>`;
+    const sepClass = index % 2 === 1 ? " home-mobile-stat-unit--sep" : "";
+    bits.push(`<span class="home-mobile-stat-unit${sepClass}">${stat}</span>`);
+    if (index === 1) bits.push('<span class="home-mobile-stats-break" aria-hidden="true"></span>');
   });
   return `<p class="home-mobile-stats">${bits.join("")}</p>`;
 }
@@ -916,7 +904,7 @@ html[data-lang="en"] .en { display: inline; }
 .brand { font-size: 17px; font-weight: 700; color: #111; text-decoration: none; }
 .crumb { flex: 1; margin: 0; color: #6D28D9; font-weight: 500; }
 .lang-toggle { display: flex; gap: 3px; border: 1px solid #d4d4d4; border-radius: 7px; padding: 2px; background: #f8f8f8; }
-.lang-toggle button { border: 0; background: transparent; padding: 5px 13px; border-radius: 5px; cursor: pointer; font-weight: 600; color: #6D28D9; }
+.lang-toggle button { border: 0; background: transparent; padding: 5px 13px; border-radius: 5px; cursor: pointer; font-weight: 600; color: #6D28D9; white-space: nowrap; word-break: keep-all; line-break: strict; }
 .lang-toggle button[aria-pressed="true"] { background: #111; color: #fff; }
 .github-link { font-size: 13px; color: #111; font-weight: 600; text-decoration: none; opacity: 0.7; }
 .home-main { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0 auto; padding: 0; overflow: hidden; min-height: 0; }
@@ -997,8 +985,9 @@ html[data-lang="en"] .home-pillar-dash { width: 10px; margin: 0 2px; }
 html.home-focus .home-index { opacity: 0; visibility: hidden; pointer-events: none; }
 html.home-focus .home-node:not(.is-active) { opacity: .45; filter: saturate(.55); }
 html.home-focus .home-node.is-active .home-avatar { box-shadow: 0 0 0 5px #fff, 0 0 0 8px var(--c), 0 0 0 18px color-mix(in srgb, var(--c) 18%, transparent), 0 24px 50px rgba(17,17,17,.2); }
-html.home-focus .path-main { opacity: .35; }
-html.home-focus .path-dot:not(.is-active), html.home-focus .path-stem:not(.is-active) { opacity: .22; }
+html.home-focus .path-main { opacity: .45; }
+html.home-focus .path-tail { opacity: .45; }
+html.home-focus .path-dot:not(.is-active), html.home-focus .path-stem:not(.is-active) { opacity: .45; }
 html.home-focus .home-leader .home-preview-connector { opacity: 0.82; }
 html.home-focus .home-leader .home-preview-dot { opacity: 1; }
 .home-mobile-path { display: none; }
@@ -1012,8 +1001,9 @@ html.home-focus .home-leader .home-preview-dot { opacity: 1; }
 .home-foot-cta { white-space: nowrap; word-break: keep-all; line-break: strict; }
 .home-foot-cta::before { content: "·"; margin: 0 6px; color: #666; font-weight: 400; }
 .home-mobile-stat-unit { display: inline-flex; align-items: baseline; white-space: nowrap; max-width: 100%; }
+.home-mobile-stat-unit--sep::before { content: "·"; margin: 0 0.35em; opacity: 0.55; font-weight: 400; }
 .home-mobile-stat { white-space: nowrap; }
-.home-mobile-stat-sep { margin: 0 3px; opacity: 0.55; font-weight: 400; flex-shrink: 0; }
+.home-mobile-stats-break { flex-basis: 100%; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .home-reveal { opacity: 0; transform: translateY(12px); }
 html.home-ready .home-reveal { animation: homeIn .7s ease forwards; }
 html.home-ready .home-reveal.d1 { animation-delay: .08s; }
@@ -1058,8 +1048,8 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
   .home-node-name { font-size: 18px; }
   .home-node-en { font-size: 10px; word-break: break-word; }
   .home-node-pillar { font-size: 17px; margin-top: 6px; }
-  .home-node .home-mobile-stats { display: flex; flex-wrap: wrap; align-items: center; margin: 8px 0 0; font-size: 11.5px; color: #5f5f66; line-height: 1.45; letter-spacing: -0.01em; overflow: visible; max-width: 100%; }
-  html[data-lang="en"] .home-node .home-mobile-stats { font-size: 11px; letter-spacing: -0.02em; }
+  .home-node .home-mobile-stats { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0; row-gap: 0.12em; margin: 8px 0 0; font-size: 11.5px; color: #5f5f66; line-height: 1.45; letter-spacing: -0.01em; overflow: visible; max-width: 100%; }
+  html[data-lang="en"] .home-node .home-mobile-stats { font-size: 10.5px; letter-spacing: -0.02em; }
   .home-foot-meta { flex-direction: column; align-items: flex-start; gap: 6px; }
   .home-foot-cta::before { content: none; margin: 0; }
   .home-node .home-go { display: block; margin-top: 10px; font-weight: 800; color: var(--c); font-size: 14px; }
@@ -1067,6 +1057,14 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
 @media (max-width: 900px) {
   .header-row { gap: 12px; padding: 12px 16px; }
   .github-link { font-size: 12px; flex-shrink: 0; }
+}
+@media (max-width: 420px) {
+  .header-row { gap: 8px; padding: 10px 12px; flex-wrap: nowrap; }
+  .header-row .crumb { display: none; }
+  .header-row .brand { white-space: nowrap; flex-shrink: 0; font-size: 15px; }
+  .header-row .lang-toggle { flex-shrink: 0; }
+  .lang-toggle button { white-space: nowrap; padding: 4px 9px; font-size: 12px; line-height: 1.2; }
+  .header-row .github-link { white-space: nowrap; flex-shrink: 0; margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-reveal { opacity: 1; transform: none; animation: none !important; }
