@@ -168,6 +168,44 @@ async function runHoverChecks(page, viewport, lang, baseUrl) {
   return failures;
 }
 
+async function runMobileChecks(page, lang, baseUrl) {
+  const failures = [];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  if (lang === "en") await page.click("#lang-en");
+  else await page.click("#lang-zh");
+  await page.waitForTimeout(400);
+
+  const result = await page.evaluate(() => {
+    const lines = [...document.querySelectorAll(".home-mobile-stats")];
+    const bad = [];
+    for (const el of lines) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        bad.push({ who: el.closest(".home-node")?.dataset.person || "?", sw: el.scrollWidth, cw: el.clientWidth });
+      }
+      for (const unit of el.querySelectorAll(".home-mobile-stat-unit")) {
+        if (unit.scrollWidth > unit.clientWidth + 1) {
+          bad.push({
+            who: el.closest(".home-node")?.dataset.person || "?",
+            stat: unit.textContent.trim().slice(0, 28),
+            sw: unit.scrollWidth,
+            cw: unit.clientWidth,
+          });
+        }
+      }
+    }
+    return bad;
+  });
+
+  const label = `390x844 ${lang} mobile stats`;
+  if (result.length) {
+    failures.push(`${label}: clipped ${JSON.stringify(result)}`);
+  } else {
+    console.log(`ok  ${label}  all lines fit`);
+  }
+  return failures;
+}
+
 if (!fs.existsSync(path.join(dist, "index.html"))) {
   console.error("missing dist — run node site/build.mjs first");
   process.exit(1);
@@ -181,6 +219,7 @@ const page = await browser.newPage();
 const allFailures = [];
 let defaultCount = 0;
 let hoverCount = 0;
+let mobileCount = 0;
 
 for (const vp of VIEWPORTS) {
   for (const lang of ["zh", "en"]) {
@@ -191,6 +230,10 @@ for (const vp of VIEWPORTS) {
     hoverCount += PEOPLE.length;
   }
 }
+for (const lang of ["zh", "en"]) {
+  allFailures.push(...(await runMobileChecks(page, lang, baseUrl)));
+  mobileCount++;
+}
 
 await browser.close();
 server.close();
@@ -199,4 +242,4 @@ if (allFailures.length) {
   console.error("\ncheck-home FAILED:\n" + allFailures.map((f) => `  - ${f}`).join("\n"));
   process.exit(1);
 }
-console.log(`\ncheck-home passed (${defaultCount} default + ${hoverCount} hover cases).`);
+console.log(`\ncheck-home passed (${defaultCount} default + ${hoverCount} hover + ${mobileCount} mobile cases).`);
