@@ -121,8 +121,8 @@ const PEOPLE = [
     quoteEn: "occasionally successful investing requires inactivity.",
     quoteSourceZh: "2002 年 Wesco 致股东信",
     quoteSourceEn: "2002 Wesco shareholder letter",
-    avatarObjectPosition: "48% 20%",
-    avatarScale: 1.85,
+    avatarObjectPosition: "50% 16%",
+    avatarScale: 2.55,
     altZh: "查理·芒格，2010 年",
     altEn: "Charlie Munger in 2010",
     captionZh: "查理·芒格，2010 年。Nick Webb 拍摄。CC BY 2.0。来自 Wikimedia Commons，原始发布于 Flickr。",
@@ -740,16 +740,20 @@ function homeMobileStats(person, summary) {
   return `<p class="home-mobile-stats"><span class="zh">${bits.join(" · ")}</span><span class="en">${enBits.join(" · ")}</span></p>`;
 }
 
-/** Desktop path layout — coordinates match uploads/mockup.html (1440×836 canvas below header). */
+/** Scene geometry ported from uploads/mockup.html (page Y minus 64px header → 1440×836 scene). */
+const HOME_SCENE_W = 1440;
+const HOME_SCENE_H = 836;
+const HOME_HEADER_Y = 64;
+
 function homePathLayout(count) {
   const n = Math.max(1, count);
   const anchors =
     n === 4
       ? [
-          { x: 236, pathY: 740, nodeTop: 462, stemCurve: 732, stemPortrait: 620 },
-          { x: 584, pathY: 714, nodeTop: 436, stemCurve: 706, stemPortrait: 594 },
-          { x: 936, pathY: 688, nodeTop: 410, stemCurve: 680, stemPortrait: 568 },
-          { x: 1284, pathY: 662, nodeTop: 384, stemCurve: 654, stemPortrait: 542 },
+          { x: 236, pathY: 676, nodeTop: 398, stemCurve: 668, stemPortrait: 556 },
+          { x: 584, pathY: 650, nodeTop: 372, stemCurve: 642, stemPortrait: 530 },
+          { x: 936, pathY: 624, nodeTop: 346, stemCurve: 616, stemPortrait: 504 },
+          { x: 1284, pathY: 598, nodeTop: 320, stemCurve: 590, stemPortrait: 478 },
         ]
       : Array.from({ length: n }, (_, i) => {
           const t = n === 1 ? 0.5 : i / (n - 1);
@@ -764,17 +768,17 @@ function homePathLayout(count) {
 }
 
 const HOME_PREVIEW_SLOT = {
-  "warren-buffett": { left: "26.4%", top: "11.5%" },
-  "charles-munger": { left: "50.3%", top: "9.6%" },
-  "steve-jobs": { left: "36.1%", top: "10.5%" },
-  "elon-musk": { left: "59.7%", top: "8.6%" },
+  "warren-buffett": { left: "86%", top: "9%" },
+  "charles-munger": { left: "88%", top: "8%" },
+  "steve-jobs": { left: "85%", top: "10%" },
+  "elon-musk": { left: "90%", top: "7%" },
 };
 
 function homePathSvg(anchors, accents) {
   if (anchors.length === 0) return "";
   const curve =
     anchors.length === 4
-      ? `M40 752 C 120 752, 160 740, 236 740 C 390 740, 430 714, 584 714 C 740 714, 790 688, 936 688 C 1090 688, 1140 662, 1284 662 C 1350 662, 1376 656, 1404 650`
+      ? `M40 688 C 120 688, 160 676, 236 676 C 390 676, 430 650, 584 650 C 740 650, 790 624, 936 624 C 1090 624, 1140 598, 1284 598 C 1350 598, 1376 592, 1404 586`
       : anchors
           .map((a, i) => (i === 0 ? `M40 ${a.pathY} L ${a.x} ${a.pathY}` : `L ${a.x} ${a.pathY}`))
           .join(" ");
@@ -787,8 +791,8 @@ function homePathSvg(anchors, accents) {
         `<path class="path-stem" data-idx="${i}" d="M${a.x} ${a.stemCurve} V ${a.stemPortrait}" stroke="${accents[i]}" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round" fill="none"/>`,
     )
     .join("");
-  const tail = `<path class="path-tail" d="M1404 650 C 1418 647, 1428 644, 1438 641" fill="none" stroke="${accents[anchors.length - 1]}" stroke-opacity=".4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
-  return `<svg class="home-path-svg" viewBox="0 0 1440 836" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  const tail = `<path class="path-tail" d="M1404 586 C 1418 583, 1428 580, 1438 577" fill="none" stroke="${accents[anchors.length - 1]}" stroke-opacity=".4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+  return `<svg class="home-path-svg" viewBox="0 0 ${HOME_SCENE_W} ${HOME_SCENE_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 <defs>
 <linearGradient id="homePathGrad" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="1410" y2="0">
 <stop offset="0" stop-color="#FF6A13"/><stop offset=".33" stop-color="#00B8A9"/><stop offset=".66" stop-color="#1E7BFF"/><stop offset="1" stop-color="#FF2D78"/>
@@ -816,17 +820,21 @@ function homeLifeYears(person) {
   return bi(zh, en);
 }
 
-function homeNode(person, summary, index, anchor) {
+function homeNode(person, summary, index, anchor, { mobile = false } = {}) {
   const num = String(index + 1).padStart(2, "0");
   const file = `assets/portraits/${path.posix.basename(person.portrait)}`;
   const avatar = homeAvatarStyle(person);
   const scaleVar = person.avatarScale ? `--avatar-scale:${person.avatarScale};` : "";
-  const nx = ((anchor.x / 1440) * 100).toFixed(4);
-  const ny = ((anchor.nodeTop / 836) * 100).toFixed(4);
-  return `<a class="home-node" href="${person.id}/" data-person="${person.id}" data-idx="${index}" data-node-x="${anchor.x}" data-node-y="${anchor.nodeTop}" style="--card:${person.cardAccent};--c:${person.cardAccent};${scaleVar}--nx:${nx}%;--ny:${ny}%" aria-describedby="preview-${person.id}">
+  const nx = ((anchor.x / HOME_SCENE_W) * 100).toFixed(4);
+  const ny = ((anchor.nodeTop / HOME_SCENE_H) * 100).toFixed(4);
+  const capTop = anchor.pathY - anchor.nodeTop + 26;
+  const posStyle = mobile ? "" : `--nx:${nx}%;--ny:${ny}%;--cap-top:${capTop}px;`;
+  const a11y = mobile ? "" : ` aria-describedby="preview-${person.id}"`;
+  return `<a class="home-node" href="${person.id}/" data-person="${person.id}" data-idx="${index}" data-node-x="${anchor.x}" data-node-y="${anchor.nodeTop}" style="--card:${person.cardAccent};--c:${person.cardAccent};${scaleVar}${posStyle}"${a11y}>
 <span class="home-node-yr">${person.birthYear}<small>${bi(person.birthPlaceZh, person.birthPlaceEn)}</small></span>
 <span class="home-avatar"><img src="${file}" alt="${escapeHtml(person.altZh)}" data-alt-zh="${escapeHtml(person.altZh)}" data-alt-en="${escapeHtml(person.altEn)}" width="150" height="150"${avatar}></span>
 <span class="home-node-no">${num}</span>
+<span class="home-node-body">
 <span class="home-node-cap">
 <strong class="home-node-name">${bi(person.nameZh, person.nameEn)}</strong>
 <span class="home-node-en">${escapeHtml(person.nameEn.toUpperCase())}</span>
@@ -834,6 +842,7 @@ function homeNode(person, summary, index, anchor) {
 </span>
 ${homeMobileStats(person, summary)}
 <span class="home-go">${bi("阅读", "Read")} →</span>
+</span>
 </a>`;
 }
 
@@ -845,7 +854,7 @@ function homePreview(person, summary, index) {
   const scaleVar = person.avatarScale ? `--avatar-scale:${person.avatarScale};` : "";
   const chips = homeChipRow(person, summary);
   const hint = bi("点击节点打开详情", "Click node to read");
-  return `<article class="home-preview" id="preview-${person.id}" data-person="${person.id}" data-idx="${index}" hidden style="--c:${person.cardAccent};--card:${person.cardAccent};${scaleVar}--slot-left:${slot.left}px;--slot-top:${slot.top}px">
+  return `<article class="home-preview" id="preview-${person.id}" data-person="${person.id}" data-idx="${index}" hidden style="--c:${person.cardAccent};--card:${person.cardAccent};${scaleVar}--slot-left:${slot.left};--slot-top:${slot.top}">
 <div class="home-preview-top">
 <span class="home-avatar home-avatar--sm"><img src="${file}" alt=""${avatar}></span>
 <div><p class="home-preview-name">${bi(person.nameZh, person.nameEn)}</p><p class="home-preview-meta">${escapeHtml(person.nameEn)} · ${num}</p></div>
@@ -866,6 +875,7 @@ function buildHome(summaries) {
   const anchors = homePathLayout(PEOPLE.length);
   const accents = PEOPLE.map((p) => p.cardAccent);
   const nodes = PEOPLE.map((person, i) => homeNode(person, summaries[person.id], i, anchors[i])).join("");
+  const mobileNodes = PEOPLE.map((person, i) => homeNode(person, summaries[person.id], i, anchors[i], { mobile: true })).join("");
   const previews = PEOPLE.map((person, i) => homePreview(person, summaries[person.id], i)).join("");
   const indexRows = PEOPLE.map((person, i) => homeIndexRow(person, i)).join("");
   const pathSvg = homePathSvg(anchors, accents);
@@ -903,14 +913,16 @@ html[data-lang="en"] .en { display: inline; }
 .lang-toggle button { border: 0; background: transparent; padding: 5px 13px; border-radius: 5px; cursor: pointer; font-weight: 600; color: #6D28D9; }
 .lang-toggle button[aria-pressed="true"] { background: #111; color: #fff; }
 .github-link { font-size: 13px; color: #111; font-weight: 600; text-decoration: none; opacity: 0.7; }
-.home-main { flex: 1; position: relative; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0; overflow: hidden; min-height: 0; }
+.home-main { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0 auto; padding: 0; overflow: hidden; min-height: 0; }
+.home-scene-fit { flex: 1; width: 100%; display: flex; justify-content: center; align-items: flex-start; min-height: 0; overflow: hidden; height: calc(${HOME_SCENE_H}px * var(--home-scale, 1)); }
+.home-scene { position: relative; width: ${HOME_SCENE_W}px; height: ${HOME_SCENE_H}px; transform: scale(var(--home-scale, 1)); transform-origin: top center; flex-shrink: 0; will-change: transform; }
 .home-wash { position: absolute; inset: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(560px 380px at 14% 72%, rgba(255,106,19,.08), transparent 70%),
     radial-gradient(560px 380px at 39% 64%, rgba(0,184,169,.08), transparent 70%),
     radial-gradient(560px 380px at 64% 56%, rgba(30,123,255,.07), transparent 70%),
     radial-gradient(560px 380px at 89% 48%, rgba(255,45,120,.07), transparent 70%),
     linear-gradient(180deg,#ffffff 0%,#fbfbfd 100%); }
-.home-hero { position: relative; z-index: 3; padding: 28px 24px 8px; max-width: 760px; }
+.home-hero { position: absolute; z-index: 3; left: 84px; top: 36px; width: 760px; padding: 0; max-width: 760px; }
 .home-eyebrow { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .18em; color: #6D28D9; }
 .home-eyebrow i { display: block; width: 36px; height: 1px; background: #6D28D9; opacity: .6; }
 .home-title { margin: 0; font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; font-weight: 700; font-size: clamp(32px, 4vw, 58px); line-height: 1.18; letter-spacing: .01em; }
@@ -922,14 +934,14 @@ html[data-lang="en"] .en { display: inline; }
 .home-pillar-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border: 1px solid #e5e5e5; border-radius: 999px; background: #fff; }
 .home-pillar-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .home-pillar-dash { display: block; width: 20px; height: 1px; background: #cfcfd6; margin: 0 4px; flex-shrink: 0; }
-.home-index { position: absolute; z-index: 3; right: 60px; top: 36px; width: min(300px, 28vw); border-top: 1px solid #e5e5e5; transition: opacity .18s ease; }
+.home-index { position: absolute; z-index: 3; right: 84px; top: 48px; width: 300px; border-top: 1px solid #e5e5e5; transition: opacity .18s ease; }
 .home-index-cap { margin: 0; padding: 10px 0 6px; font-size: 12px; letter-spacing: .18em; color: #9a9aa3; font-weight: 600; }
 .home-index-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; text-decoration: none; color: inherit; }
 .home-index-n { font-family: "Songti SC", serif; font-size: 15px; color: var(--c); font-weight: 700; }
 .home-index-name { font-weight: 600; }
 .home-index-yr { font-variant-numeric: tabular-nums; color: #9a9aa3; font-size: 13px; }
-.home-path-stage { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; pointer-events: none; }
-.home-path-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.home-path-stage { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; pointer-events: none; overflow: visible; }
+.home-path-svg { position: absolute; left: 0; top: 0; width: ${HOME_SCENE_W}px; height: ${HOME_SCENE_H}px; overflow: visible; pointer-events: none; }
 .home-node { position: absolute; z-index: 4; text-decoration: none; color: inherit; transition: opacity .16s ease, filter .16s ease, box-shadow .16s ease; outline-offset: 4px; pointer-events: auto; }
 .home-avatar { display: block; width: 150px; height: 150px; border-radius: 50%; overflow: hidden; background: #fff;
   box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--c), 0 20px 44px rgba(17,17,17,.15); }
@@ -938,7 +950,7 @@ html[data-lang="en"] .en { display: inline; }
 .home-node-yr { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 14px); white-space: nowrap; font-family: "Songti SC", serif; font-size: 16px; letter-spacing: .18em; color: #444; font-variant-numeric: tabular-nums; }
 .home-node-yr small { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .06em; font-size: 12px; color: #9a9aa3; margin-left: 8px; }
 .home-node-no { position: absolute; right: -8px; top: -6px; width: 32px; height: 32px; border-radius: 50%; background: #111; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #fff; }
-.home-node-cap { position: absolute; left: 50%; transform: translateX(-50%); top: 300px; white-space: nowrap; text-align: center; }
+.home-node-cap { position: absolute; left: 50%; transform: translateX(-50%); top: var(--cap-top, 306px); white-space: nowrap; text-align: center; }
 .home-node-name { display: block; font-size: 25px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
 .home-node-en { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; letter-spacing: .14em; color: #9a9aa3; text-transform: uppercase; }
 .home-node-pillar { display: inline-block; margin-top: 10px; font-family: "Songti SC", serif; font-size: 22px; font-weight: 700; color: var(--c); letter-spacing: .1em; }
@@ -946,7 +958,8 @@ html[data-lang="en"] .en { display: inline; }
 .home-node-pillar .zh::after { content: "」"; opacity: .55; font-weight: 400; }
 .home-node .home-go, .home-node .home-mobile-stats { display: none; }
 .home-preview-wrap { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
-.home-preview { pointer-events: auto; position: absolute; left: var(--slot-left); top: var(--slot-top); transform: translateX(-50%); width: min(440px, 38vw); background: #fff; border: 1px solid #e6e6ea; border-radius: 18px; padding: 16px 20px 14px;
+.home-preview[hidden] { display: none !important; }
+.home-preview { pointer-events: auto; position: absolute; right: calc(100% - var(--slot-left)); top: var(--slot-top); transform: none; width: min(420px, 36vw); max-width: 92%; background: #fff; border: 1px solid #e6e6ea; border-radius: 18px; padding: 16px 20px 14px;
   box-shadow: 0 30px 60px rgba(17,17,17,.15); }
 .home-preview::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
 .home-preview-top { display: flex; align-items: center; gap: 12px; }
@@ -964,7 +977,7 @@ html[data-lang="en"] .en { display: inline; }
 .home-preview-go { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; }
 .home-preview-go a { color: var(--c); text-decoration: none; }
 .home-preview-go small { font-weight: 500; color: #9a9aa3; font-size: 12px; text-align: right; }
-.home-leader { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.home-leader { position: absolute; left: 0; top: 0; z-index: 5; width: ${HOME_SCENE_W}px; height: ${HOME_SCENE_H}px; pointer-events: none; overflow: visible; }
 .home-leader path { fill: none; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; opacity: 0; transition: opacity .16s ease; }
 html.home-focus .home-index { opacity: 0; visibility: hidden; pointer-events: none; }
 html.home-focus .home-node:not(.is-active) { opacity: .45; filter: saturate(.55); }
@@ -973,6 +986,7 @@ html.home-focus .path-main { opacity: .35; }
 html.home-focus .path-dot:not(.is-active), html.home-focus .path-stem:not(.is-active) { opacity: .22; }
 html.home-focus .home-leader path { opacity: 1; }
 html.home-focus .home-preview-dot { opacity: 1; }
+.home-mobile-path { display: none; }
 .home-foot { flex-shrink: 0; border-top: 1px solid #e5e5e5; background: rgba(255,255,255,.9); font-size: 13px; color: #444; }
 .home-foot-inner { max-width: 1320px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
 .home-foot-principles { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; flex: 1; min-width: 200px; }
@@ -988,37 +1002,42 @@ html.home-ready .home-reveal.d3 { animation-delay: .24s; }
 html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoffset: var(--path-len); animation: pathDraw 1.4s ease-out forwards; }
 @media (min-width: 761px) {
   body { height: 100vh; max-height: 100vh; overflow: hidden; }
-  .home-main { height: calc(100vh - 64px - 56px); max-height: 836px; }
-  .home-hero { position: absolute; left: 60px; top: 20px; padding: 0; width: min(760px, 54%); }
-  .home-lede { font-size: 17px; max-width: 640px; }
+  .home-foot { margin-top: 0; }
+  .home-nodes { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .home-nodes .home-node { pointer-events: auto; }
   .home-node { left: var(--nx); top: var(--ny); transform: translateX(-50%); width: 150px; height: 150px; }
+  .home-node-body { display: block; }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .home-index, .home-preview-wrap, .home-leader { display: none; }
-  .home-hero { width: min(640px, 58%); }
+  .home-hero { width: 640px; }
   .home-title { font-size: 44px; }
-  .home-node { width: clamp(100px, 11vw, 140px); height: clamp(100px, 11vw, 140px); }
-  .home-avatar { width: 100%; height: 100%; }
-  .home-node-cap { top: 260px; }
-  .home-node-name { font-size: 20px; }
-  .home-node-pillar { font-size: 18px; }
 }
 @media (max-width: 760px) {
   body { height: auto; max-height: none; overflow-x: hidden; }
-  .home-main { height: auto; max-height: none; overflow: visible; }
-  .home-hero { padding: 24px 16px 8px; position: relative; left: auto; top: auto; width: auto; }
-  .home-index { display: none; }
-  .home-path-stage { position: relative; inset: auto; height: auto; margin-top: 12px; padding-left: 12px; pointer-events: auto; }
-  .home-path-svg, .home-leader, .home-preview-wrap { display: none; }
-  .home-node { position: relative; left: auto !important; top: auto !important; transform: none; margin: 0 0 32px 56px; width: auto; height: auto; display: grid; grid-template-columns: 88px 1fr; grid-template-rows: auto auto auto; column-gap: 16px; row-gap: 4px; align-items: start; }
-  .home-node::before { content: ""; position: absolute; left: -28px; top: 44px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #fff; }
-  .home-path-stage::before { content: ""; position: absolute; left: 18px; top: 40px; bottom: 40px; width: 3px; background: linear-gradient(180deg,#FF6A13,#00B8A9 33%,#1E7BFF 66%,#FF2D78); border-radius: 4px; }
-  .home-node img { grid-row: 1 / span 3; width: 88px; height: 88px; }
-  .home-node-yr { position: static; transform: none; grid-column: 2; margin-bottom: 4px; }
-  .home-node-no { grid-column: 1; grid-row: 1; }
-  .home-node-cap { position: static; transform: none; grid-column: 2; text-align: left; white-space: normal; top: auto; }
-  .home-node .home-mobile-stats { display: block; grid-column: 2; margin: 8px 0 0; font-size: 12px; color: #5f5f66; line-height: 1.5; }
-  .home-node .home-go { display: block; grid-column: 2; margin-top: 8px; font-weight: 800; color: var(--c); font-size: 14px; }
+  .home-main { overflow: visible; }
+  .home-scene-fit { display: block; overflow: visible; flex: none; }
+  .home-scene { width: auto; height: auto; transform: none !important; }
+  .home-wash { display: none; }
+  .home-hero { position: relative; left: auto; top: auto; width: auto; padding: 24px 16px 8px; }
+  .home-index, .home-path-stage, .home-path-svg, .home-leader, .home-preview-wrap, .home-scene .home-nodes { display: none; }
+  .home-mobile-path { display: block; }
+  .home-mobile-path { display: block; position: relative; padding: 8px 16px 24px 0; margin-left: 8px; }
+  .home-mobile-path::before { content: ""; position: absolute; left: 22px; top: 48px; bottom: 32px; width: 3px; background: linear-gradient(180deg,#FF6A13,#00B8A9 33%,#1E7BFF 66%,#FF2D78); border-radius: 4px; z-index: 0; }
+  .home-node { position: relative; left: auto !important; top: auto !important; transform: none; display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-items: start; margin: 0 0 26px 36px; width: auto; height: auto; max-width: calc(100% - 40px); }
+  .home-node::before { content: ""; position: absolute; left: -18px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #fff; z-index: 1; }
+  .home-avatar { grid-column: 1; grid-row: 1 / span 6; width: 72px; height: 72px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--c); }
+  .home-avatar img { transform: scale(var(--avatar-scale, 1)); transform-origin: center 22%; }
+  .home-node-no { right: auto; left: 48px; top: -2px; width: 24px; height: 24px; font-size: 10px; z-index: 2; grid-column: 1; grid-row: 1; }
+  .home-node-yr { grid-column: 2; grid-row: 1; position: static; transform: none; margin: 0; font-size: 13px; letter-spacing: .08em; white-space: normal; }
+  .home-node-yr small { display: inline; margin-left: 6px; }
+  .home-node-body { grid-column: 2; grid-row: 2 / span 5; display: block; min-width: 0; }
+  .home-node-cap { position: static; transform: none; text-align: left; white-space: normal; top: auto; }
+  .home-node-name { font-size: 18px; }
+  .home-node-en { font-size: 10px; word-break: break-word; }
+  .home-node-pillar { font-size: 17px; margin-top: 6px; }
+  .home-node .home-mobile-stats { display: block; margin: 8px 0 0; font-size: 12px; color: #5f5f66; line-height: 1.45; }
+  .home-node .home-go { display: block; margin-top: 10px; font-weight: 800; color: var(--c); font-size: 14px; }
 }
 @media (max-width: 900px) {
   .github-link { display: none; }
@@ -1043,23 +1062,26 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
   </div>
 </header>
 <main class="home-main">
-  <div class="home-wash" aria-hidden="true"></div>
-  <section class="home-hero home-reveal d1">
-    <p class="home-eyebrow"><i aria-hidden="true"></i>${bi("PEOPLE ATLAS · 人物知识库", "PEOPLE ATLAS · People index")}</p>
-    <h1 class="home-title"><span class="home-title-line">${bi("四位人物，", "Four figures,")}</span><em><span class="home-title-gradient">${bi("一条思想的路径", "one path of thought")}</span></em></h1>
-    <p class="home-lede">${bi("从价值投资到多元思维，从产品直觉到第一性原理。沿着这条路，读他们的公开履历、投资与本人文字，每一条都注明出处。", "From value investing to a latticework of models, from product intuition to first principles—along this path you can read their public timelines, investments, and writings, each note tied to a source.")}</p>
-    <div class="home-pillars home-reveal d2">${pillarSpans}</div>
-  </section>
-  <aside class="home-index home-reveal d2" aria-label="${escapeHtml("按路径顺序")}">
-    <p class="home-index-cap">${bi("按路径顺序", "Path order")}</p>
-    ${indexRows}
-  </aside>
-  <div class="home-preview-wrap" aria-live="polite">${previews}</div>
-  <svg class="home-leader" viewBox="0 0 1440 836" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="home-preview-connector" d=""></path><circle class="home-preview-dot" r="3" cx="0" cy="0" fill="#00B8A9" opacity="0"/></svg>
-  <section class="home-path-stage home-reveal d3" aria-label="人物叙事路径">
-    ${pathSvg}
-    ${nodes}
-  </section>
+  <div class="home-scene-fit">
+    <div class="home-scene" id="home-scene">
+      <div class="home-wash" aria-hidden="true"></div>
+      <section class="home-hero home-reveal d1">
+        <p class="home-eyebrow"><i aria-hidden="true"></i>${bi("PEOPLE ATLAS · 人物知识库", "PEOPLE ATLAS · People index")}</p>
+        <h1 class="home-title"><span class="home-title-line">${bi("四位人物，", "Four figures,")}</span><em><span class="home-title-gradient">${bi("一条思想的路径", "one path of thought")}</span></em></h1>
+        <p class="home-lede">${bi("从价值投资到多元思维，从产品直觉到第一性原理。沿着这条路，读他们的公开履历、投资与本人文字，每一条都注明出处。", "From value investing to a latticework of models, from product intuition to first principles—along this path you can read their public timelines, investments, and writings, each note tied to a source.")}</p>
+        <div class="home-pillars home-reveal d2">${pillarSpans}</div>
+      </section>
+      <aside class="home-index home-reveal d2" aria-label="${escapeHtml("按路径顺序")}">
+        <p class="home-index-cap">${bi("按路径顺序", "Path order")}</p>
+        ${indexRows}
+      </aside>
+      <div class="home-preview-wrap" aria-live="polite">${previews}</div>
+      <svg class="home-leader" viewBox="0 0 ${HOME_SCENE_W} ${HOME_SCENE_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="home-preview-connector" d=""></path><circle class="home-preview-dot" r="3" cx="0" cy="0" fill="#00B8A9" opacity="0"/></svg>
+      <section class="home-path-stage" aria-hidden="true">${pathSvg}</section>
+      <div class="home-nodes">${nodes}</div>
+    </div>
+  </div>
+  <div class="home-mobile-path" aria-label="人物叙事路径">${mobileNodes}</div>
 </main>
 <footer class="home-foot">
   <div class="home-foot-inner">
@@ -1088,7 +1110,7 @@ langButtons.en.addEventListener('click', () => setLang('en'));
 if (document.documentElement.dataset.lang === 'en') setLang('en');
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const nodes = [...document.querySelectorAll('.home-node')];
+const nodes = [...document.querySelectorAll('.home-scene .home-nodes .home-node')];
 const previews = [...document.querySelectorAll('.home-preview')];
 const previewWrap = document.querySelector('.home-preview-wrap');
 const leader = document.querySelector('.home-leader');
@@ -1166,6 +1188,26 @@ if (pathMain && !reduceMotion) {
   document.documentElement.classList.add('home-animate');
 }
 document.documentElement.classList.add('home-ready');
+
+function fitHomeScene() {
+  if (window.matchMedia('(max-width: 760px)').matches) {
+    document.documentElement.style.removeProperty('--home-scale');
+    return;
+  }
+  const header = document.querySelector('.app-header');
+  const foot = document.querySelector('.home-foot');
+  const gap = 28;
+  const headerH = header ? header.offsetHeight : 64;
+  const footH = foot ? foot.offsetHeight : 56;
+  const availH = window.innerHeight - headerH - footH - gap;
+  const availW = Math.min(window.innerWidth, ${HOME_SCENE_W});
+  const scale = Math.min(availW / ${HOME_SCENE_W}, availH / ${HOME_SCENE_H}, 1);
+  document.documentElement.style.setProperty('--home-scale', String(scale));
+  const fit = document.querySelector('.home-scene-fit');
+  if (fit) fit.style.height = String(Math.ceil(${HOME_SCENE_H} * scale)) + 'px';
+}
+fitHomeScene();
+window.addEventListener('resize', fitHomeScene);
 </script>
 </body>
 </html>
