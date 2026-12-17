@@ -168,6 +168,90 @@ async function runHoverChecks(page, viewport, lang, baseUrl) {
   return failures;
 }
 
+async function runMobileChecks(page, lang, baseUrl) {
+  const failures = [];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  if (lang === "en") await page.click("#lang-en");
+  else await page.click("#lang-zh");
+  await page.waitForTimeout(400);
+
+  const result = await page.evaluate(() => {
+    const clipBad = [];
+    const dotBad = [];
+    const lines = [...document.querySelectorAll(".home-mobile-stats")];
+    for (const el of lines) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        clipBad.push({ who: el.closest(".home-node")?.dataset.person || "?", sw: el.scrollWidth, cw: el.clientWidth });
+      }
+      for (const unit of el.querySelectorAll(".home-mobile-stat-unit")) {
+        if (unit.scrollWidth > unit.clientWidth + 1) {
+          clipBad.push({
+            who: el.closest(".home-node")?.dataset.person || "?",
+            stat: unit.textContent.trim().slice(0, 28),
+            sw: unit.scrollWidth,
+            cw: unit.clientWidth,
+          });
+        }
+      }
+      const units = [...el.querySelectorAll(".home-mobile-stat-unit")];
+      const rects = units.map((u) => {
+        const r = u.getBoundingClientRect();
+        return { el: u, top: r.top, left: r.left, right: r.right, text: u.textContent.trim() };
+      });
+      const sorted = [...rects].sort((a, b) => a.top - b.top || a.left - b.left);
+      const visual = [];
+      for (const r of sorted) {
+        const line = visual.find((ln) => Math.abs(ln.top - r.top) <= 3);
+        if (line) line.items.push(r);
+        else visual.push({ top: r.top, items: [r] });
+      }
+      for (const ln of visual) {
+        ln.items.sort((a, b) => a.left - b.left);
+        const first = ln.items[0];
+        if (first.el.classList.contains("home-mobile-stat-unit--sep")) {
+          dotBad.push({ who: el.closest(".home-node")?.dataset.person || "?", issue: "line-starts-with-dot" });
+        }
+      }
+      for (const row of el.innerText.split("\n").map((s) => s.trim()).filter(Boolean)) {
+        const norm = row.replace(/\s+/g, " ").trim();
+        if (norm.startsWith("·") || norm.endsWith("·")) {
+          dotBad.push({ who: el.closest(".home-node")?.dataset.person || "?", issue: "middot-edge", line: norm.slice(0, 48) });
+        }
+      }
+    }
+
+    const topBad = [];
+    const oneLine = (el) => {
+      if (!el || el.offsetParent === null) return true;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+      if (!rects.length) return true;
+      const tops = new Set(rects.map((r) => Math.round(r.top)));
+      return tops.size <= 1;
+    };
+    if (!oneLine(document.querySelector(".header-row .brand"))) topBad.push("brand");
+    for (const btn of document.querySelectorAll(".lang-toggle button")) {
+      if (!oneLine(btn)) topBad.push(`lang-${btn.id}`);
+    }
+    if (!oneLine(document.querySelector(".header-row .github-link"))) topBad.push("github");
+    const crumb = document.querySelector(".header-row .crumb");
+    if (crumb && getComputedStyle(crumb).display !== "none" && !oneLine(crumb)) topBad.push("crumb");
+
+    return { clipBad, dotBad, topBad };
+  });
+
+  const label = `390x844 ${lang} mobile`;
+  if (result.clipBad.length) failures.push(`${label}: clipped ${JSON.stringify(result.clipBad)}`);
+  if (result.dotBad.length) failures.push(`${label}: middot line edge ${JSON.stringify(result.dotBad)}`);
+  if (result.topBad.length) failures.push(`${label}: topbar wrap ${result.topBad.join(", ")}`);
+  if (!result.clipBad.length && !result.dotBad.length && !result.topBad.length) {
+    console.log(`ok  ${label}  stats + topbar`);
+  }
+  return failures;
+}
+
 if (!fs.existsSync(path.join(dist, "index.html"))) {
   console.error("missing dist — run node site/build.mjs first");
   process.exit(1);
@@ -181,6 +265,7 @@ const page = await browser.newPage();
 const allFailures = [];
 let defaultCount = 0;
 let hoverCount = 0;
+let mobileCount = 0;
 
 for (const vp of VIEWPORTS) {
   for (const lang of ["zh", "en"]) {
@@ -191,6 +276,10 @@ for (const vp of VIEWPORTS) {
     hoverCount += PEOPLE.length;
   }
 }
+for (const lang of ["zh", "en"]) {
+  allFailures.push(...(await runMobileChecks(page, lang, baseUrl)));
+  mobileCount++;
+}
 
 await browser.close();
 server.close();
@@ -199,4 +288,4 @@ if (allFailures.length) {
   console.error("\ncheck-home FAILED:\n" + allFailures.map((f) => `  - ${f}`).join("\n"));
   process.exit(1);
 }
-console.log(`\ncheck-home passed (${defaultCount} default + ${hoverCount} hover cases).`);
+console.log(`\ncheck-home passed (${defaultCount} default + ${hoverCount} hover + ${mobileCount} mobile cases).`);
