@@ -731,18 +731,16 @@ function homeMobileStats(person, summary) {
   const bits = (person.homeChips || []).slice(0, 4).map((chip) => {
     const n = chipValue(summary, chip.key);
     const label = `${chip.zh}`;
-    return `<span>${n} ${label}</span>`;
+    return `<span class="home-mobile-stat"><span class="zh">${n}\u00a0${label}</span><span class="en">${n}\u00a0${chip.en}</span></span>`;
   });
-  const enBits = (person.homeChips || []).slice(0, 4).map((chip) => {
-    const n = chipValue(summary, chip.key);
-    return `<span>${n} ${chip.en}</span>`;
-  });
-  return `<p class="home-mobile-stats"><span class="zh">${bits.join(" · ")}</span><span class="en">${enBits.join(" · ")}</span></p>`;
+  return `<p class="home-mobile-stats">${bits.join('<span class="home-mobile-sep" aria-hidden="true"> · </span>')}</p>`;
 }
 
 /** Scene geometry ported from uploads/mockup.html (page Y minus 64px header → 1440×836 scene). */
 const HOME_SCENE_W = 1440;
 const HOME_SCENE_H = 836;
+/** Scene pixels used for vertical fit (labels below; tail room above 836). */
+const HOME_SCENE_FIT_H = 788;
 const HOME_HEADER_Y = 64;
 
 function homePathLayout(count) {
@@ -766,13 +764,6 @@ function homePathLayout(count) {
         });
   return anchors;
 }
-
-const HOME_PREVIEW_SLOT = {
-  "warren-buffett": { left: "86%", top: "9%" },
-  "charles-munger": { left: "88%", top: "8%" },
-  "steve-jobs": { left: "85%", top: "10%" },
-  "elon-musk": { left: "90%", top: "7%" },
-};
 
 function homePathSvg(anchors, accents) {
   if (anchors.length === 0) return "";
@@ -850,11 +841,10 @@ function homePreview(person, summary, index) {
   const num = String(index + 1).padStart(2, "0");
   const file = `assets/portraits/${path.posix.basename(person.portrait)}`;
   const avatar = homeAvatarStyle(person);
-  const slot = HOME_PREVIEW_SLOT[person.id] || { left: "36%", top: "11%" };
   const scaleVar = person.avatarScale ? `--avatar-scale:${person.avatarScale};` : "";
   const chips = homeChipRow(person, summary);
   const hint = bi("点击节点打开详情", "Click node to read");
-  return `<article class="home-preview" id="preview-${person.id}" data-person="${person.id}" data-idx="${index}" hidden style="--c:${person.cardAccent};--card:${person.cardAccent};${scaleVar}--slot-left:${slot.left};--slot-top:${slot.top}">
+  return `<article class="home-preview" id="preview-${person.id}" data-person="${person.id}" data-idx="${index}" hidden style="--c:${person.cardAccent};--card:${person.cardAccent};${scaleVar}">
 <div class="home-preview-top">
 <span class="home-avatar home-avatar--sm"><img src="${file}" alt=""${avatar}></span>
 <div><p class="home-preview-name">${bi(person.nameZh, person.nameEn)}</p><p class="home-preview-meta">${escapeHtml(person.nameEn)} · ${num}</p></div>
@@ -959,24 +949,29 @@ html[data-lang="en"] .en { display: inline; }
 .home-node .home-go, .home-node .home-mobile-stats { display: none; }
 .home-preview-wrap { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .home-preview[hidden] { display: none !important; }
-.home-preview { pointer-events: auto; position: absolute; right: calc(100% - var(--slot-left)); top: var(--slot-top); transform: none; width: min(420px, 36vw); max-width: 92%; background: #fff; border: 1px solid #e6e6ea; border-radius: 18px; padding: 16px 20px 14px;
-  box-shadow: 0 30px 60px rgba(17,17,17,.15); }
-.home-preview::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
-.home-preview-top { display: flex; align-items: center; gap: 12px; }
-.home-preview-name { margin: 0; font-size: 17px; font-weight: 700; }
-.home-preview-meta { margin: 2px 0 0; font-size: 11px; color: #9a9aa3; letter-spacing: .08em; }
-.home-preview-pillar { margin: 0 0 0 auto; font-family: "Songti SC", serif; font-weight: 700; color: var(--c); font-size: 16px; white-space: nowrap; }
+.home-preview { pointer-events: auto; position: absolute; left: 84px; top: 210px; width: 420px; max-width: calc(100% - 168px); max-height: var(--preview-max-h, 280px); overflow: auto; background: #fff; border: 1px solid #e6e6ea; border-radius: 14px; padding: 11px 14px 10px;
+  box-shadow: 0 22px 48px rgba(17,17,17,.12); }
+.home-preview::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+.home-preview-top { display: flex; align-items: flex-start; gap: 10px; }
+.home-preview-name { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.home-preview-meta { margin: 2px 0 0; font-size: 10px; color: #9a9aa3; letter-spacing: .08em; }
+.home-preview-pillar { margin: 0 0 0 auto; font-family: "Songti SC", serif; font-weight: 700; color: var(--c); font-size: 14px; white-space: nowrap; }
 .home-preview-pillar .zh::before { content: "「"; opacity: .55; }
 .home-preview-pillar .zh::after { content: "」"; opacity: .55; }
-.home-preview-quote { margin: 12px 0 0; padding: 0; border: 0; font-family: "Songti SC", serif; font-size: 20px; line-height: 1.55; font-weight: 600; color: #1a1a1a; }
-.home-preview-src { margin: 6px 0 0; font-size: 12.5px; color: #5f5f66; line-height: 1.5; }
-.home-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
-.home-preview .home-chips { flex-wrap: nowrap; gap: 5px; overflow: hidden; }
-.home-chip { background: var(--chip); color: #fff; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.home-chip b { font-size: 12px; }
-.home-preview-go { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; }
+.home-preview-quote { margin: 8px 0 0; padding: 0; border: 0; font-family: "Songti SC", serif; font-size: 17px; line-height: 1.48; font-weight: 600; color: #1a1a1a;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  word-break: keep-all; line-break: strict; overflow-wrap: anywhere; }
+.home-preview-src { margin: 5px 0 0; font-size: 11.5px; color: #5f5f66; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-preview-src.is-hidden { display: none; }
+.home-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; }
+.home-preview .home-chips { flex-wrap: wrap; gap: 5px; overflow: visible; }
+.home-chip { background: var(--chip); color: #fff; border-radius: 999px; padding: 2px 7px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.home-chip b { font-size: 11px; }
+.home-preview-go { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; }
 .home-preview-go a { color: var(--c); text-decoration: none; }
-.home-preview-go small { font-weight: 500; color: #9a9aa3; font-size: 12px; text-align: right; }
+.home-preview-go small { font-weight: 500; color: #9a9aa3; font-size: 11px; text-align: right; line-height: 1.3; }
+.home-preview.home-preview--tight .home-preview-quote { font-size: 15px; }
+.home-preview.home-preview--tight { padding: 9px 12px 8px; }
 .home-leader { position: absolute; left: 0; top: 0; z-index: 5; width: ${HOME_SCENE_W}px; height: ${HOME_SCENE_H}px; pointer-events: none; overflow: visible; }
 .home-leader path { fill: none; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; opacity: 0; transition: opacity .16s ease; }
 html.home-focus .home-index { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -992,6 +987,9 @@ html.home-focus .home-preview-dot { opacity: 1; }
 .home-foot-principles { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; flex: 1; min-width: 200px; }
 .home-foot-principles b { font-weight: 600; color: #222; }
 .home-foot-meta a { color: #1E7BFF; font-weight: 700; text-decoration: none; }
+.home-foot-cta { white-space: nowrap; word-break: keep-all; line-break: strict; }
+.home-mobile-stat { display: inline-block; white-space: nowrap; }
+.home-mobile-sep { white-space: pre; }
 .home-reveal { opacity: 0; transform: translateY(12px); }
 html.home-ready .home-reveal { animation: homeIn .7s ease forwards; }
 html.home-ready .home-reveal.d1 { animation-delay: .08s; }
@@ -1016,7 +1014,7 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
 @media (max-width: 760px) {
   body { height: auto; max-height: none; overflow-x: hidden; }
   .home-main { overflow: visible; }
-  .home-scene-fit { display: block; overflow: visible; flex: none; }
+  .home-scene-fit { display: block; overflow: visible; flex: none; height: auto !important; min-height: 0 !important; }
   .home-scene { width: auto; height: auto; transform: none !important; }
   .home-wash { display: none; }
   .home-hero { position: relative; left: auto; top: auto; width: auto; padding: 24px 16px 8px; }
@@ -1036,12 +1034,12 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
   .home-node-name { font-size: 18px; }
   .home-node-en { font-size: 10px; word-break: break-word; }
   .home-node-pillar { font-size: 17px; margin-top: 6px; }
-  .home-node .home-mobile-stats { display: block; margin: 8px 0 0; font-size: 12px; color: #5f5f66; line-height: 1.45; }
+  .home-node .home-mobile-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; margin: 8px 0 0; font-size: 12px; color: #5f5f66; line-height: 1.45; }
   .home-node .home-go { display: block; margin-top: 10px; font-weight: 800; color: var(--c); font-size: 14px; }
 }
 @media (max-width: 900px) {
-  .github-link { display: none; }
   .header-row { gap: 12px; padding: 12px 16px; }
+  .github-link { font-size: 12px; flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-reveal { opacity: 1; transform: none; animation: none !important; }
@@ -1090,7 +1088,7 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
       <span>${bi("优先一手来源", "Primary sources first")}</span>
       <span>${bi("说法不一致时，各方说法与出处并列，不替它们下结论", "When sources disagree, their claims and citations sit side by side—we do not decide for them.")}</span>
     </div>
-    <p class="home-foot-meta"><a href="https://github.com/${REPO}/blob/main/LICENSE">CC BY 4.0</a> · <a href="https://github.com/${REPO}">${REPO}</a> · ${bi("欢迎一起补充与纠错", "Contributions and corrections welcome")}</p>
+    <p class="home-foot-meta"><a href="https://github.com/${REPO}/blob/main/LICENSE">CC BY 4.0</a> · <a href="https://github.com/${REPO}">${REPO}</a> · <span class="home-foot-cta">${bi("欢迎一起补充与纠错", "Contributions and corrections welcome")}</span></p>
   </div>
 </footer>
 <script>
@@ -1118,6 +1116,110 @@ const connector = leader ? leader.querySelector('.home-preview-connector') : nul
 const pathMain = document.querySelector('.path-main');
 let activeId = null;
 
+function homeScale() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--home-scale').trim();
+  const n = parseFloat(raw);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function nodeHitRects() {
+  const parts = [];
+  nodes.forEach((node) => {
+    node.querySelectorAll('.home-node-yr, .home-avatar, .home-node-no, .home-node-cap').forEach((el) => {
+      parts.push(el.getBoundingClientRect());
+    });
+  });
+  return parts;
+}
+
+function rectsIntersect(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function placePreviewCard(card) {
+  if (!previewWrap || !card) return false;
+  card.classList.remove('home-preview--tight');
+  card.querySelector('.home-preview-src')?.classList.remove('is-hidden');
+  const header = document.querySelector('.app-header');
+  const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+  const yrTops = nodes
+    .map((n) => n.querySelector('.home-node-yr'))
+    .filter(Boolean)
+    .map((el) => el.getBoundingClientRect().top);
+  const minYrTop = yrTops.length ? Math.min(...yrTops) : headerBottom + 400;
+  const margin = 16;
+  const scale = homeScale();
+  const wrapRect = previewWrap.getBoundingClientRect();
+  const maxBottomClient = minYrTop - margin;
+  const avatarLefts = nodes
+    .map((n) => n.querySelector('.home-avatar')?.getBoundingClientRect().left)
+    .filter((v) => v != null);
+  const minAvatarLeft = avatarLefts.length ? Math.min(...avatarLefts) : wrapRect.right;
+  const topsScene = [48, 84, 120, 160, 200, 228];
+  const widths = [440, 400, 360, 320];
+  const tries = [];
+  topsScene.forEach((topScene) => {
+    widths.forEach((w) => tries.push({ topScene, w, tight: false, hideSrc: false }));
+    widths.slice(1).forEach((w) => tries.push({ topScene, w, tight: true, hideSrc: false }));
+    tries.push({ topScene, w: 320, tight: true, hideSrc: true });
+  });
+  const applyTry = (t) => {
+    card.classList.toggle('home-preview--tight', t.tight);
+    const src = card.querySelector('.home-preview-src');
+    if (src) src.classList.toggle('is-hidden', t.hideSrc);
+    card.style.left = '84px';
+    card.style.right = 'auto';
+    card.style.top = t.topScene + 'px';
+    card.style.width = t.w + 'px';
+    const topClient = wrapRect.top + t.topScene * scale;
+    const maxHClient = Math.max(72, maxBottomClient - topClient);
+    card.style.setProperty('--preview-max-h', (maxHClient / scale) + 'px');
+    card.style.maxHeight = (maxHClient / scale) + 'px';
+  };
+  for (const t of tries) {
+    applyTry(t);
+    const cr = card.getBoundingClientRect();
+    const chipOverflow = [...card.querySelectorAll('.home-chip')].some((chip) => {
+      const r = chip.getBoundingClientRect();
+      return r.right > cr.right + 1 || r.left < cr.left - 1;
+    });
+    const hitsNode = nodeHitRects().some((nr) => rectsIntersect(cr, nr));
+    if (hitsNode || chipOverflow || cr.bottom > maxBottomClient + 0.5 || cr.right > minAvatarLeft - margin) continue;
+    return true;
+  }
+  applyTry({ topScene: 48, w: 300, tight: true, hideSrc: true });
+  return false;
+}
+
+function drawPreviewConnector(node, card) {
+  if (!node || !card || !connector || !leader) return;
+  const toSvg = (clientX, clientY) => {
+    const pt = leader.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const inv = leader.getScreenCTM();
+    if (!inv) return { x: clientX, y: clientY };
+    return pt.matrixTransform(inv.inverse());
+  };
+  const nr = node.getBoundingClientRect();
+  const cr = card.getBoundingClientRect();
+  const start = toSvg(cr.right - 12, cr.top + 24);
+  const end = toSvg(nr.left + nr.width / 2, nr.top + 8);
+  const midY = Math.min(start.y, end.y) - 36;
+  const midX = (start.x + end.x) / 2;
+  connector.setAttribute(
+    'd',
+    'M' + start.x + ' ' + start.y + ' C ' + midX + ' ' + midY + ', ' + (end.x + 20) + ' ' + (end.y - 40) + ', ' + end.x + ' ' + end.y,
+  );
+  connector.style.stroke = getComputedStyle(node).getPropertyValue('--c').trim() || '#00B8A9';
+  const dot = leader.querySelector('.home-preview-dot');
+  if (dot) {
+    dot.setAttribute('cx', String(end.x));
+    dot.setAttribute('cy', String(end.y));
+    dot.setAttribute('fill', connector.style.stroke || '#00B8A9');
+  }
+}
+
 function showPreview(id) {
   if (!previewWrap || window.matchMedia('(max-width: 1100px)').matches) return;
   activeId = id;
@@ -1130,40 +1232,19 @@ function showPreview(id) {
   previews.forEach((p) => { p.hidden = p.dataset.person !== id; });
   const node = nodes.find((n) => n.dataset.person === id);
   const card = previews.find((p) => p.dataset.person === id);
-  if (node && card && connector && leader) {
-    const toSvg = (clientX, clientY) => {
-      const pt = leader.createSVGPoint();
-      pt.x = clientX;
-      pt.y = clientY;
-      const inv = leader.getScreenCTM();
-      if (!inv) return { x: clientX, y: clientY };
-      return pt.matrixTransform(inv.inverse());
-    };
-    const nr = node.getBoundingClientRect();
-    const cr = card.getBoundingClientRect();
-    const start = toSvg(cr.left + 28, cr.bottom - 4);
-    const end = toSvg(nr.left + nr.width / 2, nr.top + 8);
-    const midY = (start.y + end.y) / 2 - 30;
-    const midX = (start.x + end.x) / 2 - 40;
-    connector.setAttribute(
-      'd',
-      'M' + start.x + ' ' + start.y + ' C ' + midX + ' ' + midY + ', ' + (end.x + 18) + ' ' + (end.y - 36) + ', ' + end.x + ' ' + end.y,
-    );
-    connector.style.stroke = getComputedStyle(node).getPropertyValue('--c').trim() || '#00B8A9';
-    const dot = leader.querySelector('.home-preview-dot');
-    if (dot) {
-      dot.setAttribute('cx', String(end.x));
-      dot.setAttribute('cy', String(end.y));
-      dot.setAttribute('fill', connector.style.stroke || '#00B8A9');
-    }
-  }
+  if (card) placePreviewCard(card);
+  if (node && card) drawPreviewConnector(node, card);
 }
 function clearPreview() {
   activeId = null;
   document.documentElement.classList.remove('home-focus');
   nodes.forEach((n) => n.classList.remove('is-active'));
   document.querySelectorAll('.path-dot, .path-stem').forEach((el) => el.classList.remove('is-active'));
-  previews.forEach((p) => { p.hidden = true; });
+  previews.forEach((p) => {
+    p.hidden = true;
+    p.classList.remove('home-preview--tight');
+    p.querySelector('.home-preview-src')?.classList.remove('is-hidden');
+  });
 }
 nodes.forEach((node) => {
   node.addEventListener('mouseenter', () => showPreview(node.dataset.person));
@@ -1190,21 +1271,41 @@ if (pathMain && !reduceMotion) {
 document.documentElement.classList.add('home-ready');
 
 function fitHomeScene() {
+  const fit = document.querySelector('.home-scene-fit');
   if (window.matchMedia('(max-width: 760px)').matches) {
     document.documentElement.style.removeProperty('--home-scale');
+    if (fit) fit.style.removeProperty('height');
     return;
   }
   const header = document.querySelector('.app-header');
   const foot = document.querySelector('.home-foot');
-  const gap = 28;
+  const gap = 24;
   const headerH = header ? header.offsetHeight : 64;
   const footH = foot ? foot.offsetHeight : 56;
   const availH = window.innerHeight - headerH - footH - gap;
-  const availW = Math.min(window.innerWidth, ${HOME_SCENE_W});
-  const scale = Math.min(availW / ${HOME_SCENE_W}, availH / ${HOME_SCENE_H}, 1);
+  const availW = window.innerWidth;
+  let scale = Math.min(availW / ${HOME_SCENE_W}, availH / ${HOME_SCENE_FIT_H}, 1);
+  for (let i = 0; i < 12 && foot; i++) {
+    document.documentElement.style.setProperty('--home-scale', String(scale));
+    if (fit) fit.style.height = String(Math.ceil(${HOME_SCENE_FIT_H} * scale)) + 'px';
+    const footTop = foot.getBoundingClientRect().top;
+    const pillarBottoms = [...document.querySelectorAll('.home-scene .home-node-pillar')].map((el) =>
+      el.getBoundingClientRect().bottom,
+    );
+    const minGap = pillarBottoms.length ? Math.min(...pillarBottoms.map((b) => footTop - b)) : 999;
+    if (minGap >= 24) break;
+    scale = Math.max(0.72, scale - 0.012);
+  }
   document.documentElement.style.setProperty('--home-scale', String(scale));
-  const fit = document.querySelector('.home-scene-fit');
-  if (fit) fit.style.height = String(Math.ceil(${HOME_SCENE_H} * scale)) + 'px';
+  if (fit) fit.style.height = String(Math.ceil(${HOME_SCENE_FIT_H} * scale)) + 'px';
+  if (activeId) {
+    const card = previews.find((p) => p.dataset.person === activeId);
+    const node = nodes.find((n) => n.dataset.person === activeId);
+    if (card && !card.hidden) {
+      placePreviewCard(card);
+      if (node) drawPreviewConnector(node, card);
+    }
+  }
 }
 fitHomeScene();
 window.addEventListener('resize', fitHomeScene);
@@ -1398,6 +1499,7 @@ function main() {
   assert(!muskHtml.includes('id="lunches"'), "Musk page must not invent a lunches section");
   assert(muskHtml.includes("Duncan Hull") && muskHtml.includes("CC BY-SA 4.0") && muskHtml.includes("The Royal Society") && muskHtml.includes("Debbie Rowe"), "Musk portrait credit missing");
   assert(muskHtml.includes("The Tesla Team"), "Musk page should say the later master plans are signed by The Tesla Team");
+  assert(fs.existsSync(path.join(siteDir, "check-home.mjs")), "home hover check script missing");
   assert(!jobsPage.page.statsCards.some((card) => String(card.labelZh).includes("享年")), "Jobs age card leaked");
   assert(!muskPage.page.statsCards.some((card) => String(card.labelZh).includes("享年")), "Musk age card leaked");
   assert(jobsPage.page.showEventAges === false && muskPage.page.showEventAges === false, "age labels should stay off");
