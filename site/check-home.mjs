@@ -1,5 +1,5 @@
 /**
- * Desktop home hover layout checks (requires built dist + Playwright).
+ * Desktop home layout checks (requires built dist + Playwright).
  * Usage: node site/build.mjs && node site/check-home.mjs
  */
 import { chromium } from "playwright";
@@ -44,9 +44,51 @@ function rectsIntersect(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-async function runChecks(page, viewport, lang, baseUrl) {
+async function runDefaultChecks(page, viewport, lang, baseUrl) {
   const failures = [];
-  await page.setViewportSize(viewport);
+  await page.setViewportSize({ width: viewport.w, height: viewport.h });
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  if (lang === "en") await page.click("#lang-en");
+  else await page.click("#lang-zh");
+  await page.waitForTimeout(400);
+
+  const result = await page.evaluate(() => {
+    const pills = [...document.querySelectorAll(".home-pillars .home-pillar-pill")];
+    const yrs = [...document.querySelectorAll(".home-scene .home-nodes .home-node-yr")];
+    const bad = [];
+    for (const pill of pills) {
+      const pr = pill.getBoundingClientRect();
+      for (const yr of yrs) {
+        const y = yr.getBoundingClientRect();
+        if (pr.left < y.right && pr.right > y.left && pr.top < y.bottom && pr.bottom > y.top) {
+          bad.push(yr.closest(".home-node")?.dataset.person || "?");
+        }
+      }
+    }
+    const gaps = [];
+    for (const pill of pills) {
+      const pr = pill.getBoundingClientRect();
+      for (const yr of yrs) {
+        const y = yr.getBoundingClientRect();
+        if (pr.bottom <= y.top) gaps.push(y.top - pr.bottom);
+        else if (y.bottom <= pr.top) gaps.push(pr.top - y.bottom);
+      }
+    }
+    return { bad: [...new Set(bad)], minVerticalGap: gaps.length ? Math.min(...gaps) : 999 };
+  });
+
+  const label = `${viewport.w}x${viewport.h} ${lang} default`;
+  if (result.bad.length) {
+    failures.push(`${label}: pillar chips overlap year labels (${result.bad.join(", ")})`);
+  } else {
+    console.log(`ok  ${label}  pillar/yr clear (min gap ${Math.round(result.minVerticalGap)}px)`);
+  }
+  return failures;
+}
+
+async function runHoverChecks(page, viewport, lang, baseUrl) {
+  const failures = [];
+  await page.setViewportSize({ width: viewport.w, height: viewport.h });
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   if (lang === "en") await page.click("#lang-en");
   else await page.click("#lang-zh");
@@ -64,44 +106,61 @@ async function runChecks(page, viewport, lang, baseUrl) {
       if (node) node.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
     }, person);
     await page.waitForFunction(() => document.documentElement.classList.contains("home-focus"));
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(150);
 
     const result = await page.evaluate((id) => {
       const card = document.querySelector(`.home-preview[data-person="${id}"]:not([hidden])`);
       if (!card) return { ok: false, reason: "preview card not visible" };
       const cr = card.getBoundingClientRect();
-      const nodes = [...document.querySelectorAll(".home-scene .home-nodes .home-node")];
-      const parts = [];
-      nodes.forEach((node) => {
-        node
-          .querySelectorAll(".home-node-yr, .home-avatar, .home-node-no, .home-node-cap")
-          .forEach((el) => parts.push({ who: node.dataset.person, r: el.getBoundingClientRect() }));
+
+      const hero = document.querySelector(".home-hero");
+      const heroEls = hero
+        ? [
+            hero.querySelector(".home-eyebrow"),
+            hero.querySelector(".home-h1") || hero.querySelector(".home-title"),
+            hero.querySelector(".home-lede"),
+            hero.querySelector(".home-pillars"),
+          ].filter(Boolean)
+        : [];
+      const heroHits = heroEls
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.left < cr.right && r.right > cr.left && r.top < cr.bottom && r.bottom > cr.top;
+        })
+        .map((el) => el.className);
+
+      const nodeHits = [];
+      document.querySelectorAll(".home-scene .home-nodes .home-node").forEach((node) => {
+        node.querySelectorAll(".home-node-yr, .home-avatar, .home-node-no, .home-node-cap").forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.left < cr.right && r.right > cr.left && r.top < cr.bottom && r.bottom > cr.top) {
+            nodeHits.push(node.dataset.person);
+          }
+        });
       });
-      const hits = [];
-      for (const p of parts) {
-        const a = p.r;
-        const b = cr;
-        if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) {
-          hits.push(p.who);
-        }
-      }
+
       const chipBad = [...card.querySelectorAll(".home-chip")].filter((chip) => {
         const r = chip.getBoundingClientRect();
         return r.right > cr.right + 1 || r.left < cr.left - 1;
       }).length;
+
       return {
-        ok: hits.length === 0 && chipBad === 0,
-        hits: [...new Set(hits)],
+        ok: heroHits.length === 0 && [...new Set(nodeHits)].length === 0 && chipBad === 0,
+        heroHits,
+        nodeHits: [...new Set(nodeHits)],
         chipBad,
         card: { w: cr.width, h: cr.height, top: cr.top, bottom: cr.bottom },
       };
     }, person);
 
-    const label = `${viewport.width}x${viewport.height} ${lang} hover ${person}`;
+    const label = `${viewport.w}x${viewport.h} ${lang} hover ${person}`;
     if (!result.ok) {
-      failures.push(
-        `${label}: ${result.reason || `node overlap ${result.hits.join(",")}`}${result.chipBad ? `; chip overflow ${result.chipBad}` : ""}`,
-      );
+      const bits = [];
+      if (result.reason) bits.push(result.reason);
+      if (result.heroHits?.length) bits.push(`hero overlap (${result.heroHits.join(";")})`);
+      if (result.nodeHits?.length) bits.push(`node overlap (${result.nodeHits.join(",")})`);
+      if (result.chipBad) bits.push(`chip overflow ${result.chipBad}`);
+      failures.push(`${label}: ${bits.join("; ")}`);
     } else {
       console.log(`ok  ${label}  card ${Math.round(result.card.w)}×${Math.round(result.card.h)}`);
     }
@@ -120,10 +179,16 @@ const baseUrl = `http://127.0.0.1:${port}/`;
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const allFailures = [];
+let defaultCount = 0;
+let hoverCount = 0;
 
 for (const vp of VIEWPORTS) {
   for (const lang of ["zh", "en"]) {
-    allFailures.push(...(await runChecks(page, { width: vp.w, height: vp.h }, lang, baseUrl)));
+    allFailures.push(...(await runDefaultChecks(page, vp, lang, baseUrl)));
+    defaultCount++;
+    const hf = await runHoverChecks(page, vp, lang, baseUrl);
+    allFailures.push(...hf);
+    hoverCount += PEOPLE.length;
   }
 }
 
@@ -134,4 +199,4 @@ if (allFailures.length) {
   console.error("\ncheck-home FAILED:\n" + allFailures.map((f) => `  - ${f}`).join("\n"));
   process.exit(1);
 }
-console.log(`\ncheck-home passed (${VIEWPORTS.length * 2 * PEOPLE.length} hover cases).`);
+console.log(`\ncheck-home passed (${defaultCount} default + ${hoverCount} hover cases).`);

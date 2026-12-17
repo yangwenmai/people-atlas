@@ -733,14 +733,14 @@ function homeMobileStats(person, summary) {
     const label = `${chip.zh}`;
     return `<span class="home-mobile-stat"><span class="zh">${n}\u00a0${label}</span><span class="en">${n}\u00a0${chip.en}</span></span>`;
   });
-  return `<p class="home-mobile-stats">${bits.join('<span class="home-mobile-sep" aria-hidden="true"> · </span>')}</p>`;
+  return `<p class="home-mobile-stats">${bits.join("")}</p>`;
 }
 
 /** Scene geometry ported from uploads/mockup.html (page Y minus 64px header → 1440×836 scene). */
 const HOME_SCENE_W = 1440;
 const HOME_SCENE_H = 836;
 /** Scene pixels used for vertical fit (labels below; tail room above 836). */
-const HOME_SCENE_FIT_H = 788;
+const HOME_SCENE_FIT_H = 800;
 const HOME_HEADER_Y = 64;
 
 function homePathLayout(count) {
@@ -748,10 +748,10 @@ function homePathLayout(count) {
   const anchors =
     n === 4
       ? [
-          { x: 236, pathY: 676, nodeTop: 398, stemCurve: 668, stemPortrait: 556 },
-          { x: 584, pathY: 650, nodeTop: 372, stemCurve: 642, stemPortrait: 530 },
-          { x: 936, pathY: 624, nodeTop: 346, stemCurve: 616, stemPortrait: 504 },
-          { x: 1284, pathY: 598, nodeTop: 320, stemCurve: 590, stemPortrait: 478 },
+          { x: 236, pathY: 688, nodeTop: 412, stemCurve: 680, stemPortrait: 570 },
+          { x: 584, pathY: 662, nodeTop: 386, stemCurve: 654, stemPortrait: 544 },
+          { x: 936, pathY: 636, nodeTop: 360, stemCurve: 628, stemPortrait: 518 },
+          { x: 1284, pathY: 610, nodeTop: 334, stemCurve: 602, stemPortrait: 492 },
         ]
       : Array.from({ length: n }, (_, i) => {
           const t = n === 1 ? 0.5 : i / (n - 1);
@@ -769,7 +769,7 @@ function homePathSvg(anchors, accents) {
   if (anchors.length === 0) return "";
   const curve =
     anchors.length === 4
-      ? `M40 688 C 120 688, 160 676, 236 676 C 390 676, 430 650, 584 650 C 740 650, 790 624, 936 624 C 1090 624, 1140 598, 1284 598 C 1350 598, 1376 592, 1404 586`
+      ? `M40 700 C 120 700, 160 688, 236 688 C 390 688, 430 662, 584 662 C 740 662, 790 636, 936 636 C 1090 636, 1140 610, 1284 610 C 1350 610, 1376 604, 1404 598`
       : anchors
           .map((a, i) => (i === 0 ? `M40 ${a.pathY} L ${a.x} ${a.pathY}` : `L ${a.x} ${a.pathY}`))
           .join(" ");
@@ -782,7 +782,7 @@ function homePathSvg(anchors, accents) {
         `<path class="path-stem" data-idx="${i}" d="M${a.x} ${a.stemCurve} V ${a.stemPortrait}" stroke="${accents[i]}" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round" fill="none"/>`,
     )
     .join("");
-  const tail = `<path class="path-tail" d="M1404 586 C 1418 583, 1428 580, 1438 577" fill="none" stroke="${accents[anchors.length - 1]}" stroke-opacity=".4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+  const tail = `<path class="path-tail" d="M1404 598 C 1418 595, 1428 592, 1438 589" fill="none" stroke="${accents[anchors.length - 1]}" stroke-opacity=".4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
   return `<svg class="home-path-svg" viewBox="0 0 ${HOME_SCENE_W} ${HOME_SCENE_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 <defs>
 <linearGradient id="homePathGrad" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="1410" y2="0">
@@ -912,7 +912,7 @@ html[data-lang="en"] .en { display: inline; }
     radial-gradient(560px 380px at 64% 56%, rgba(30,123,255,.07), transparent 70%),
     radial-gradient(560px 380px at 89% 48%, rgba(255,45,120,.07), transparent 70%),
     linear-gradient(180deg,#ffffff 0%,#fbfbfd 100%); }
-.home-hero { position: absolute; z-index: 3; left: 84px; top: 36px; width: 760px; padding: 0; max-width: 760px; }
+.home-hero { position: absolute; z-index: 3; left: 84px; top: 36px; width: 592px; padding: 0; max-width: 592px; }
 .home-eyebrow { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .18em; color: #6D28D9; }
 .home-eyebrow i { display: block; width: 36px; height: 1px; background: #6D28D9; opacity: .6; }
 .home-title { margin: 0; font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; font-weight: 700; font-size: clamp(32px, 4vw, 58px); line-height: 1.18; letter-spacing: .01em; }
@@ -920,10 +920,13 @@ html[data-lang="en"] .en { display: inline; }
 .home-title em { font-style: normal; display: block; }
 .home-title-gradient { display: inline-block; background: linear-gradient(90deg, #FF6A13 0%, #00B8A9 36%, #1E7BFF 68%, #FF2D78 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .home-lede { margin: 14px 0 0; max-width: 40rem; font-size: 16px; line-height: 1.75; color: #3a3a40; }
-.home-pillars { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+.home-pillars { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; max-width: 372px; }
 .home-pillar-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border: 1px solid #e5e5e5; border-radius: 999px; background: #fff; }
 .home-pillar-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .home-pillar-dash { display: block; width: 20px; height: 1px; background: #cfcfd6; margin: 0 4px; flex-shrink: 0; }
+html[data-lang="en"] .home-pillars { font-size: 10.5px; gap: 3px; margin-top: 10px; max-width: 348px; }
+html[data-lang="en"] .home-pillar-pill { padding: 3px 7px 3px 6px; gap: 5px; }
+html[data-lang="en"] .home-pillar-dash { width: 10px; margin: 0 2px; }
 .home-index { position: absolute; z-index: 3; right: 84px; top: 48px; width: 300px; border-top: 1px solid #e5e5e5; transition: opacity .18s ease; }
 .home-index-cap { margin: 0; padding: 10px 0 6px; font-size: 12px; letter-spacing: .18em; color: #9a9aa3; font-weight: 600; }
 .home-index-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; text-decoration: none; color: inherit; }
@@ -949,7 +952,7 @@ html[data-lang="en"] .en { display: inline; }
 .home-node .home-go, .home-node .home-mobile-stats { display: none; }
 .home-preview-wrap { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .home-preview[hidden] { display: none !important; }
-.home-preview { pointer-events: auto; position: absolute; left: 84px; top: 210px; width: 420px; max-width: calc(100% - 168px); max-height: var(--preview-max-h, 280px); overflow: auto; background: #fff; border: 1px solid #e6e6ea; border-radius: 14px; padding: 11px 14px 10px;
+.home-preview { pointer-events: auto; position: absolute; left: 715px; top: 20px; width: 455px; max-width: calc(100% - 730px); max-height: min(var(--preview-max-h, 230px), 230px); overflow: auto; background: #fff; border: 1px solid #e6e6ea; border-radius: 14px; padding: 11px 14px 10px;
   box-shadow: 0 22px 48px rgba(17,17,17,.12); }
 .home-preview::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
 .home-preview-top { display: flex; align-items: flex-start; gap: 10px; }
@@ -960,7 +963,7 @@ html[data-lang="en"] .en { display: inline; }
 .home-preview-pillar .zh::after { content: "」"; opacity: .55; }
 .home-preview-quote { margin: 8px 0 0; padding: 0; border: 0; font-family: "Songti SC", serif; font-size: 17px; line-height: 1.48; font-weight: 600; color: #1a1a1a;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  word-break: keep-all; line-break: strict; overflow-wrap: anywhere; }
+  word-break: keep-all; line-break: strict; overflow-wrap: normal; }
 .home-preview-src { margin: 5px 0 0; font-size: 11.5px; color: #5f5f66; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-preview-src.is-hidden { display: none; }
 .home-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; }
@@ -989,7 +992,7 @@ html.home-focus .home-preview-dot { opacity: 1; }
 .home-foot-meta a { color: #1E7BFF; font-weight: 700; text-decoration: none; }
 .home-foot-cta { white-space: nowrap; word-break: keep-all; line-break: strict; }
 .home-mobile-stat { display: inline-block; white-space: nowrap; }
-.home-mobile-sep { white-space: pre; }
+.home-mobile-stat + .home-mobile-stat::before { content: "·"; margin: 0 3px; opacity: 0.55; font-weight: 400; }
 .home-reveal { opacity: 0; transform: translateY(12px); }
 html.home-ready .home-reveal { animation: homeIn .7s ease forwards; }
 html.home-ready .home-reveal.d1 { animation-delay: .08s; }
@@ -1034,7 +1037,7 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
   .home-node-name { font-size: 18px; }
   .home-node-en { font-size: 10px; word-break: break-word; }
   .home-node-pillar { font-size: 17px; margin-top: 6px; }
-  .home-node .home-mobile-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; margin: 8px 0 0; font-size: 12px; color: #5f5f66; line-height: 1.45; }
+  .home-node .home-mobile-stats { display: block; margin: 8px 0 0; font-size: 11.5px; color: #5f5f66; line-height: 1.4; letter-spacing: -0.01em; white-space: nowrap; overflow-x: auto; }
   .home-node .home-go { display: block; margin-top: 10px; font-weight: 800; color: var(--c); font-size: 14px; }
 }
 @media (max-width: 900px) {
@@ -1065,7 +1068,7 @@ html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoff
       <div class="home-wash" aria-hidden="true"></div>
       <section class="home-hero home-reveal d1">
         <p class="home-eyebrow"><i aria-hidden="true"></i>${bi("PEOPLE ATLAS · 人物知识库", "PEOPLE ATLAS · People index")}</p>
-        <h1 class="home-title"><span class="home-title-line">${bi("四位人物，", "Four figures,")}</span><em><span class="home-title-gradient">${bi("一条思想的路径", "one path of thought")}</span></em></h1>
+        <h1 class="home-title home-h1"><span class="home-title-line">${bi("四位人物，", "Four figures,")}</span><em><span class="home-title-gradient">${bi("一条思想的路径", "one path of thought")}</span></em></h1>
         <p class="home-lede">${bi("从价值投资到多元思维，从产品直觉到第一性原理。沿着这条路，读他们的公开履历、投资与本人文字，每一条都注明出处。", "From value investing to a latticework of models, from product intuition to first principles—along this path you can read their public timelines, investments, and writings, each note tied to a source.")}</p>
         <div class="home-pillars home-reveal d2">${pillarSpans}</div>
       </section>
@@ -1132,63 +1135,76 @@ function nodeHitRects() {
   return parts;
 }
 
+function heroHitRectsSimple() {
+  const hero = document.querySelector('.home-hero');
+  if (!hero) return [];
+  const title = hero.querySelector('.home-h1') || hero.querySelector('.home-title');
+  const bits = [hero.querySelector('.home-eyebrow'), title, hero.querySelector('.home-lede'), hero.querySelector('.home-pillars')];
+  return bits.filter(Boolean).map((el) => el.getBoundingClientRect());
+}
+
 function rectsIntersect(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function cardLayoutOk(card) {
+  const cr = card.getBoundingClientRect();
+  const chipOverflow = [...card.querySelectorAll('.home-chip')].some((chip) => {
+    const r = chip.getBoundingClientRect();
+    return r.right > cr.right + 1 || r.left < cr.left - 1;
+  });
+  if (chipOverflow) return false;
+  const blockers = [...nodeHitRects(), ...heroHitRectsSimple()];
+  return !blockers.some((nr) => rectsIntersect(cr, nr));
 }
 
 function placePreviewCard(card) {
   if (!previewWrap || !card) return false;
   card.classList.remove('home-preview--tight');
   card.querySelector('.home-preview-src')?.classList.remove('is-hidden');
-  const header = document.querySelector('.app-header');
-  const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
   const yrTops = nodes
     .map((n) => n.querySelector('.home-node-yr'))
     .filter(Boolean)
     .map((el) => el.getBoundingClientRect().top);
-  const minYrTop = yrTops.length ? Math.min(...yrTops) : headerBottom + 400;
+  const minYrTop = yrTops.length ? Math.min(...yrTops) : 99999;
   const margin = 16;
   const scale = homeScale();
   const wrapRect = previewWrap.getBoundingClientRect();
   const maxBottomClient = minYrTop - margin;
-  const avatarLefts = nodes
-    .map((n) => n.querySelector('.home-avatar')?.getBoundingClientRect().left)
-    .filter((v) => v != null);
-  const minAvatarLeft = avatarLefts.length ? Math.min(...avatarLefts) : wrapRect.right;
-  const topsScene = [48, 84, 120, 160, 200, 228];
-  const widths = [440, 400, 360, 320];
+  const topsScene = [20, 18, 24, 22];
+  const widths = [470, 455, 440, 420];
+  const maxHScene = 230;
+  const leftsScene = [724, 715, 708, 700];
   const tries = [];
   topsScene.forEach((topScene) => {
-    widths.forEach((w) => tries.push({ topScene, w, tight: false, hideSrc: false }));
-    widths.slice(1).forEach((w) => tries.push({ topScene, w, tight: true, hideSrc: false }));
-    tries.push({ topScene, w: 320, tight: true, hideSrc: true });
+    leftsScene.forEach((leftScene) => {
+      widths.forEach((w) => tries.push({ topScene, leftScene, w, tight: false, hideSrc: false }));
+      tries.push({ topScene, leftScene, w: w - 20, tight: true, hideSrc: false });
+    });
+    tries.push({ topScene, leftScene: 715, w: 400, tight: true, hideSrc: true });
   });
   const applyTry = (t) => {
     card.classList.toggle('home-preview--tight', t.tight);
     const src = card.querySelector('.home-preview-src');
     if (src) src.classList.toggle('is-hidden', t.hideSrc);
-    card.style.left = '84px';
+    card.style.left = t.leftScene + 'px';
     card.style.right = 'auto';
     card.style.top = t.topScene + 'px';
     card.style.width = t.w + 'px';
     const topClient = wrapRect.top + t.topScene * scale;
-    const maxHClient = Math.max(72, maxBottomClient - topClient);
-    card.style.setProperty('--preview-max-h', (maxHClient / scale) + 'px');
-    card.style.maxHeight = (maxHClient / scale) + 'px';
+    const maxHClient = Math.max(64, maxBottomClient - topClient);
+    const hScene = Math.min(maxHScene, maxHClient / scale);
+    card.style.setProperty('--preview-max-h', hScene + 'px');
+    card.style.maxHeight = hScene + 'px';
   };
   for (const t of tries) {
     applyTry(t);
     const cr = card.getBoundingClientRect();
-    const chipOverflow = [...card.querySelectorAll('.home-chip')].some((chip) => {
-      const r = chip.getBoundingClientRect();
-      return r.right > cr.right + 1 || r.left < cr.left - 1;
-    });
-    const hitsNode = nodeHitRects().some((nr) => rectsIntersect(cr, nr));
-    if (hitsNode || chipOverflow || cr.bottom > maxBottomClient + 0.5 || cr.right > minAvatarLeft - margin) continue;
-    return true;
+    if (cr.bottom > maxBottomClient + 0.5) continue;
+    if (cardLayoutOk(card)) return true;
   }
-  applyTry({ topScene: 48, w: 300, tight: true, hideSrc: true });
-  return false;
+  applyTry({ topScene: 18, leftScene: 700, w: 380, tight: true, hideSrc: true });
+  return cardLayoutOk(card);
 }
 
 function drawPreviewConnector(node, card) {
@@ -1203,7 +1219,7 @@ function drawPreviewConnector(node, card) {
   };
   const nr = node.getBoundingClientRect();
   const cr = card.getBoundingClientRect();
-  const start = toSvg(cr.right - 12, cr.top + 24);
+  const start = toSvg(cr.left + 16, cr.top + 28);
   const end = toSvg(nr.left + nr.width / 2, nr.top + 8);
   const midY = Math.min(start.y, end.y) - 36;
   const midX = (start.x + end.x) / 2;
