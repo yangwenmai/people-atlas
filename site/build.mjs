@@ -60,6 +60,18 @@ const PEOPLE = [
     portrait: "warren-buffett/assets/portraits/warren-buffett-2015-selectusa-cropped.jpg",
     portraitWidth: 818,
     portraitHeight: 1090,
+    birthYear: 1930,
+    deathYear: 2026,
+    birthPlaceZh: "生于奥马哈",
+    birthPlaceEn: "Born in Omaha",
+    pillarZh: "价值投资",
+    pillarEn: "Value investing",
+    quoteZh: "我们的目标是以合理的价格找到出色的企业，而不是以便宜的价格买到平庸的企业。",
+    quoteEn:
+      "Our goal is to find an outstanding business at a sensible price, not a mediocre business at a bargain price.",
+    quoteSourceZh: "1987 年致股东信",
+    quoteSourceEn: "1987 shareholder letter",
+    avatarObjectPosition: "50% 12%",
     altZh: "沃伦·巴菲特在 2015 年 SelectUSA Investment Summit 上的头肩像",
     altEn: "Warren Buffett at the 2015 SelectUSA Investment Summit, head and shoulders",
     captionZh:
@@ -99,6 +111,17 @@ const PEOPLE = [
     portrait: "charles-munger/assets/portraits/charlie-munger-2010.jpg",
     portraitWidth: 1931,
     portraitHeight: 1856,
+    birthYear: 1924,
+    deathYear: 2023,
+    birthPlaceZh: "生于奥马哈",
+    birthPlaceEn: "Born in Omaha",
+    pillarZh: "多元思维",
+    pillarEn: "Latticework of models",
+    quoteZh: "偶尔，成功的投资需要按兵不动。",
+    quoteEn: "occasionally successful investing requires inactivity.",
+    quoteSourceZh: "2002 年 Wesco 致股东信",
+    quoteSourceEn: "2002 Wesco shareholder letter",
+    avatarObjectPosition: "50% 28%",
     altZh: "查理·芒格，2010 年",
     altEn: "Charlie Munger in 2010",
     captionZh: "查理·芒格，2010 年。Nick Webb 拍摄。CC BY 2.0。来自 Wikimedia Commons，原始发布于 Flickr。",
@@ -135,6 +158,17 @@ const PEOPLE = [
     portrait: "steve-jobs/assets/portraits/steve-jobs-2010.jpg",
     portraitWidth: 3259,
     portraitHeight: 3194,
+    birthYear: 1955,
+    deathYear: 2011,
+    birthPlaceZh: "出生年份",
+    birthPlaceEn: "Birth year",
+    pillarZh: "产品直觉",
+    pillarEn: "Product intuition",
+    quoteZh: "求知若饥，虚心若愚。",
+    quoteEn: "Stay hungry. Stay foolish.",
+    quoteSourceZh: "2005 年斯坦福毕业典礼演讲准备稿",
+    quoteSourceEn: "2005 Stanford Commencement preparation text",
+    avatarObjectPosition: "42% 18%",
     altZh: "史蒂夫·乔布斯在 2010 年全球开发者大会上展示 iPhone 4",
     altEn: "Steve Jobs presenting the iPhone 4 at WWDC 2010",
     captionZh: "史蒂夫·乔布斯在 2010 年全球开发者大会上展示 iPhone 4。Matthew Yohe 拍摄。CC BY-SA 3.0。来自 Wikimedia Commons（File:Steve Jobs Headshot 2010-CROP.jpg，截取自 File:Steve Jobs Headshot 2010.JPG）。",
@@ -169,6 +203,17 @@ const PEOPLE = [
     portrait: "elon-musk/assets/portraits/elon-musk-2018.jpg",
     portraitWidth: 1666,
     portraitHeight: 2500,
+    birthYear: 1971,
+    birthPlaceZh: "出生年份",
+    birthPlaceEn: "Birth year",
+    pillarZh: "第一性原理",
+    pillarEn: "First principles",
+    quoteZh: "所以，简而言之，总计划是：1. 做跑车；2. 用这笔钱做一辆买得起的车；3. 再用这笔钱做一辆更买得起的车；4. 在做上述事情的同时，也提供零排放发电选项。",
+    quoteEn:
+      "So, in short, the master plan is: 1. Build sports car; 2. Use that money to build an affordable car; 3. Use that money to build an even more affordable car; 4. While doing above, also provide zero emission electric power generation options.",
+    quoteSourceZh: "The Secret Tesla Motors Master Plan（2006-08-02）",
+    quoteSourceEn: "The Secret Tesla Motors Master Plan (2 Aug 2006)",
+    avatarObjectPosition: "50% 15%",
     altZh: "埃隆·马斯克，2018 年 7 月在伦敦皇家学会入院日",
     altEn: "Elon Musk at the Royal Society admissions day, July 2018",
     captionZh: "埃隆·马斯克，2018 年 7 月在伦敦皇家学会入院日。Duncan Hull 拍摄。CC BY-SA 4.0。来自 Wikimedia Commons；页面将来源列为 Debbie Rowe, Photographer，并将 The Royal Society 列为署名对象。",
@@ -668,36 +713,152 @@ function chipValue(summary, key) {
   return summary[key];
 }
 
-function homeCard(person, summary) {
+
+const HOME_CHIP_COLORS = ["#FF6A13", "#FF2D78", "#7B4DFF", "#1E7BFF", "#00B8A9", "#FFB400"];
+
+function homeChipRow(person, summary) {
   const bits = (person.homeChips || []).map((chip) => [chipValue(summary, chip.key), chip.zh, chip.en]);
-  const chips = bits
+  return bits
     .map(
       ([n, zh, en], index) =>
-        `<span class="home-chip" style="--chip:${["#FF6A13", "#FF2D78", "#7B4DFF", "#1E7BFF", "#00B8A9", "#FFB400", "#FF6A13"][index]}"><b>${n}</b> ${bi(zh, en)}</span>`,
+        `<span class="home-chip" style="--chip:${HOME_CHIP_COLORS[index % HOME_CHIP_COLORS.length]}"><b>${n}</b> ${bi(zh, en)}</span>`,
     )
     .join("");
-  const kickerZh = person.homeKickerZh || person.kickerZh;
-  const kickerEn = person.homeKickerEn || person.kickerEn;
-  return `<a class="home-card" href="${person.id}/" style="--card:${person.cardAccent}">
-<img src="assets/portraits/${path.posix.basename(person.portrait)}" alt="${escapeHtml(person.altZh)}" data-alt-zh="${escapeHtml(person.altZh)}" data-alt-en="${escapeHtml(person.altEn)}" width="${person.portraitWidth}" height="${person.portraitHeight}">
-<div>
-<p class="home-kicker">${bi(kickerZh, kickerEn)}</p>
-<h2>${bi(person.nameZh, person.nameEn)}</h2>
-<p class="home-blurb">${bi(person.blurbZh, person.blurbEn)}</p>
-<p class="home-chips">${chips}</p>
-<p class="home-go">${bi("阅读", "Read")} →</p>
-</div>
+}
+
+function homeMobileStats(person, summary) {
+  const bits = (person.homeChips || []).slice(0, 4).map((chip) => {
+    const n = chipValue(summary, chip.key);
+    const label = `${chip.zh}`;
+    return `<span>${n} ${label}</span>`;
+  });
+  const enBits = (person.homeChips || []).slice(0, 4).map((chip) => {
+    const n = chipValue(summary, chip.key);
+    return `<span>${n} ${chip.en}</span>`;
+  });
+  return `<p class="home-mobile-stats"><span class="zh">${bits.join(" · ")}</span><span class="en">${enBits.join(" · ")}</span></p>`;
+}
+
+/** Desktop path layout in 1440×820 viewBox (curve lifted vs mockup for footer breathing room). */
+function homePathLayout(count) {
+  const n = Math.max(1, count);
+  const anchors =
+    n === 4
+      ? [
+          { x: 236, pathY: 708, nodeTop: 388 },
+          { x: 584, pathY: 682, nodeTop: 362 },
+          { x: 936, pathY: 656, nodeTop: 336 },
+          { x: 1284, pathY: 630, nodeTop: 310 },
+        ]
+      : Array.from({ length: n }, (_, i) => {
+          const t = n === 1 ? 0.5 : i / (n - 1);
+          const x = Math.round(236 + t * (1284 - 236));
+          const pathY = Math.round(720 - t * 78);
+          const nodeTop = pathY - 278;
+          return { x, pathY, nodeTop };
+        });
+  return anchors;
+}
+
+function homePathSvg(anchors, accents) {
+  if (anchors.length === 0) return "";
+  const last = anchors[anchors.length - 1];
+  const curve =
+    anchors.length === 4
+      ? `M40 720 C 120 720, 160 708, 236 708 C 390 708, 430 682, 584 682 C 740 682, 790 656, 936 656 C 1090 656, 1140 630, 1284 630 C 1350 630, 1376 624, 1404 618`
+      : anchors
+          .map((a, i) => (i === 0 ? `M40 ${a.pathY} L ${a.x} ${a.pathY}` : `L ${a.x} ${a.pathY}`))
+          .join(" ");
+  const dots = anchors
+    .map((a, i) => `<circle class="path-dot" data-idx="${i}" cx="${a.x}" cy="${a.pathY}" r="6" fill="${accents[i] || "#111"}"/>`)
+    .join("");
+  const stems = anchors
+    .map(
+      (a, i) =>
+        `<path class="path-stem" data-idx="${i}" d="M${a.x} ${a.pathY - 8} V ${a.nodeTop + 152}" stroke="${accents[i]}" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round" fill="none"/>`,
+    )
+    .join("");
+  const tail = `<path class="path-tail" d="M1404 618 C 1418 615, 1428 612, 1438 609" fill="none" stroke="${accents[anchors.length - 1]}" stroke-opacity=".4" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+  return `<svg class="home-path-svg" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<defs>
+<linearGradient id="homePathGrad" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="1410" y2="0">
+<stop offset="0" stop-color="#FF6A13"/><stop offset=".33" stop-color="#00B8A9"/><stop offset=".66" stop-color="#1E7BFF"/><stop offset="1" stop-color="#FF2D78"/>
+</linearGradient>
+</defs>
+<path class="path-main" d="${curve}" fill="none" stroke="url(#homePathGrad)" stroke-width="3" stroke-linecap="round"/>
+${anchors.length === 4 ? tail : ""}
+<g stroke="#fff" stroke-width="3">${dots}</g>
+<g>${stems}</g>
+</svg>`;
+}
+
+function homeLifeYears(person) {
+  const from = person.birthYear;
+  const to = person.deathYear ? String(person.deathYear) : "";
+  const zh = to ? `${from} — ${to}` : `${from} —`;
+  const en = to ? `${from} – ${to}` : `${from} –`;
+  return bi(zh, en);
+}
+
+function homeNode(person, summary, index, anchor) {
+  const num = String(index + 1).padStart(2, "0");
+  const file = `assets/portraits/${path.posix.basename(person.portrait)}`;
+  const pos = person.avatarObjectPosition ? ` style="object-position:${person.avatarObjectPosition}"` : "";
+  const lx = ((anchor.x / 1440) * 100).toFixed(4);
+  const ly = ((anchor.nodeTop / 820) * 100).toFixed(4);
+  return `<a class="home-node" href="${person.id}/" data-person="${person.id}" data-idx="${index}" style="--card:${person.cardAccent};--c:${person.cardAccent};left:${lx}%;top:${ly}%" aria-describedby="preview-${person.id}">
+<span class="home-node-yr">${person.birthYear}<small>${bi(person.birthPlaceZh, person.birthPlaceEn)}</small></span>
+<img src="${file}" alt="${escapeHtml(person.altZh)}" data-alt-zh="${escapeHtml(person.altZh)}" data-alt-en="${escapeHtml(person.altEn)}" width="150" height="150"${pos}>
+<span class="home-node-no">${num}</span>
+<span class="home-node-cap">
+<strong class="home-node-name">${bi(person.nameZh, person.nameEn)}</strong>
+<span class="home-node-en">${escapeHtml(person.nameEn.toUpperCase())}</span>
+<span class="home-node-pillar">${bi(person.pillarZh, person.pillarEn)}</span>
+</span>
+${homeMobileStats(person, summary)}
+<span class="home-go">${bi("阅读", "Read")} →</span>
 </a>`;
 }
 
+function homePreview(person, summary, index) {
+  const num = String(index + 1).padStart(2, "0");
+  const file = `assets/portraits/${path.posix.basename(person.portrait)}`;
+  const pos = person.avatarObjectPosition ? ` style="object-position:${person.avatarObjectPosition}"` : "";
+  const chips = homeChipRow(person, summary);
+  const hint = bi("点击节点打开详情", "Click node to read");
+  return `<article class="home-preview" id="preview-${person.id}" data-person="${person.id}" data-idx="${index}" hidden style="--c:${person.cardAccent};--card:${person.cardAccent}">
+<div class="home-preview-top">
+<img src="${file}" alt=""${pos}>
+<div><p class="home-preview-name">${bi(person.nameZh, person.nameEn)}</p><p class="home-preview-meta">${escapeHtml(person.nameEn)} · ${num}</p></div>
+<p class="home-preview-pillar">${bi(`「${person.pillarZh}」`, `「${person.pillarEn}」`)}</p>
+</div>
+<blockquote class="home-preview-quote">${bi(person.quoteZh, person.quoteEn)}</blockquote>
+<p class="home-preview-src">${bi(person.quoteSourceZh, person.quoteSourceEn)}</p>
+<p class="home-chips">${chips}</p>
+<p class="home-preview-go"><a href="${person.id}/">${bi("阅读", "Read")} →</a><small>${hint}</small></p>
+</article>`;
+}
+
+function homeIndexRow(person, index) {
+  const num = String(index + 1).padStart(2, "0");
+  return `<a class="home-index-row" href="${person.id}/" style="--c:${person.cardAccent}"><span class="home-index-n">${num}</span><span class="home-index-name">${bi(person.nameZh, person.nameEn)}</span><span class="home-index-yr">${homeLifeYears(person)}</span></a>`;
+}
 function buildHome(summaries) {
-  const cards = PEOPLE.map((person) => homeCard(person, summaries[person.id])).join("");
+  const anchors = homePathLayout(PEOPLE.length);
+  const accents = PEOPLE.map((p) => p.cardAccent);
+  const nodes = PEOPLE.map((person, i) => homeNode(person, summaries[person.id], i, anchors[i])).join("");
+  const previews = PEOPLE.map((person, i) => homePreview(person, summaries[person.id], i)).join("");
+  const indexRows = PEOPLE.map((person, i) => homeIndexRow(person, i)).join("");
+  const pathSvg = homePathSvg(anchors, accents);
+  const pillarSpans = PEOPLE.map(
+    (p) => `<span class="home-pillar-pill" style="--c:${p.cardAccent}">${bi(p.pillarZh, p.pillarEn)}</span>`,
+  ).join('<i class="home-pillar-dash" aria-hidden="true"></i>');
   return `<!DOCTYPE html>
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>人物目录 · People Atlas</title>
+<title>人物路径 · People Atlas</title>
 <link rel="canonical" href="${escapeHtml(canonical("/"))}">
 <link rel="icon" href="assets/favicon.svg">
 <script>
@@ -711,11 +872,11 @@ try {
 </script>
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #fff; color: #111; line-height: 1.6; overflow-x: hidden; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #fff; color: #111; line-height: 1.6; overflow-x: hidden; }
 .zh { display: inline; } .en { display: none; }
 html[data-lang="en"] .zh { display: none; }
 html[data-lang="en"] .en { display: inline; }
-.app-header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #e5e5e5; }
+.app-header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #e5e5e5; flex-shrink: 0; }
 .header-row { max-width: 1320px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 24px; }
 .brand { font-size: 17px; font-weight: 700; color: #111; text-decoration: none; }
 .crumb { flex: 1; margin: 0; color: #6D28D9; font-weight: 500; }
@@ -723,32 +884,106 @@ html[data-lang="en"] .en { display: inline; }
 .lang-toggle button { border: 0; background: transparent; padding: 5px 13px; border-radius: 5px; cursor: pointer; font-weight: 600; color: #6D28D9; }
 .lang-toggle button[aria-pressed="true"] { background: #111; color: #fff; }
 .github-link { font-size: 13px; color: #111; font-weight: 600; text-decoration: none; opacity: 0.7; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 48px 24px 32px; }
-.page-kicker { margin: 0 0 8px; color: #7C3AED; font-size: 14px; font-weight: 600; }
-h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; }
-.lead { max-width: 46rem; color: #333; margin: 0 0 28px; }
-.home-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 22px; }
-.home-card { display: grid; grid-template-columns: 148px 1fr; gap: 18px; text-decoration: none; color: inherit; background: #fff; border: 1px solid #e5e5e5; border-top: 4px solid var(--card, #FF6A13); border-radius: 16px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
-.home-card img { width: 148px; height: 188px; object-fit: cover; object-position: top; border-radius: 12px; }
-.home-kicker { margin: 0 0 6px; color: var(--card, #7C3AED); font-size: 13px; font-weight: 700; }
-.home-card h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
-.home-blurb { margin: 0 0 12px; color: #333; font-size: 14px; line-height: 1.5; }
-.home-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.home-chip { background: var(--chip); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
-.home-chip b { font-size: 14px; }
-.home-go { margin: 14px 0 0; font-weight: 800; color: var(--card, #FF6A13); }
-.foot { padding-top: 8px; color: #444; font-size: 14px; }
-.foot p { margin: 0; }
-.foot a { color: #1E7BFF; font-weight: 700; }
+.home-main { flex: 1; position: relative; max-width: 1440px; width: 100%; margin: 0 auto; padding: 0 24px 24px; }
+.home-wash { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(560px 380px at 14% 72%, rgba(255,106,19,.08), transparent 70%),
+    radial-gradient(560px 380px at 39% 64%, rgba(0,184,169,.08), transparent 70%),
+    radial-gradient(560px 380px at 64% 56%, rgba(30,123,255,.07), transparent 70%),
+    radial-gradient(560px 380px at 89% 48%, rgba(255,45,120,.07), transparent 70%),
+    linear-gradient(180deg,#ffffff 0%,#fbfbfd 100%); }
+.home-hero { position: relative; z-index: 2; padding: 36px 0 8px; max-width: 760px; }
+.home-eyebrow { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .18em; color: #6D28D9; }
+.home-eyebrow i { display: block; width: 36px; height: 1px; background: #6D28D9; opacity: .6; }
+.home-title { margin: 0; font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; font-weight: 700; font-size: clamp(32px, 4.2vw, 58px); line-height: 1.18; }
+.home-title em { font-style: normal; display: block; }
+.home-title-gradient { background: linear-gradient(90deg,#FF6A13,#00B8A9 36%,#1E7BFF 68%,#FF2D78); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.home-lede { margin: 16px 0 0; max-width: 40rem; font-size: 17px; line-height: 1.75; color: #3a3a40; }
+.home-pillars { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+.home-pillar-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border: 1px solid #e5e5e5; border-radius: 999px; background: #fff; }
+.home-pillar-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.home-pillar-dash { display: block; width: 20px; height: 1px; background: #cfcfd6; margin: 0 4px; flex-shrink: 0; }
+.home-index { position: absolute; z-index: 2; right: 24px; top: 48px; width: min(300px, 32vw); border-top: 1px solid #e5e5e5; transition: opacity .16s ease; }
+.home-index-cap { margin: 0; padding: 10px 0 6px; font-size: 12px; letter-spacing: .18em; color: #9a9aa3; font-weight: 600; }
+.home-index-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; text-decoration: none; color: inherit; }
+.home-index-n { font-family: "Songti SC", serif; font-size: 15px; color: var(--c); font-weight: 700; }
+.home-index-name { font-weight: 600; }
+.home-index-yr { font-variant-numeric: tabular-nums; color: #9a9aa3; font-size: 13px; }
+.home-path-stage { position: relative; z-index: 1; margin-top: 4px; height: clamp(400px, 50vh, 540px); min-height: 380px; padding-bottom: 72px; }
+.home-path-svg { position: absolute; left: 0; right: 0; bottom: 14%; width: 100%; height: auto; overflow: visible; }
+.home-node { position: absolute; z-index: 3; width: clamp(88px, 10.4vw, 150px); height: clamp(88px, 10.4vw, 150px); margin-left: calc(clamp(88px, 10.4vw, 150px) / -2); text-decoration: none; color: inherit; transition: opacity .16s ease, filter .16s ease, box-shadow .16s ease; outline-offset: 4px; }
+.home-node img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: #fff;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--c), 0 16px 36px rgba(17,17,17,.14); }
+.home-node-yr { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 10px); white-space: nowrap; font-family: "Songti SC", serif; font-size: 15px; letter-spacing: .14em; color: #444; }
+.home-node-yr small { font-family: inherit; letter-spacing: .04em; font-size: 11px; color: #9a9aa3; margin-left: 6px; }
+.home-node-no { position: absolute; right: -4px; top: -4px; width: 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #fff; }
+.home-node-cap { position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + 58px); white-space: nowrap; text-align: center; }
+.home-node-name { display: block; font-size: clamp(16px, 1.6vw, 24px); font-weight: 700; }
+.home-node-en { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; letter-spacing: .12em; color: #9a9aa3; text-transform: uppercase; }
+.home-node-pillar { display: inline-block; margin-top: 8px; font-family: "Songti SC", serif; font-size: clamp(16px, 1.5vw, 21px); font-weight: 700; color: var(--c); letter-spacing: .08em; }
+.home-node-pillar::before { content: "「"; opacity: .55; }
+.home-node-pillar::after { content: "」"; opacity: .55; }
+.home-node .home-go, .home-node .home-mobile-stats { display: none; }
+.home-preview-wrap { position: absolute; z-index: 5; right: 24px; top: 112px; width: min(372px, 34vw); pointer-events: none; }
+.home-preview { pointer-events: auto; background: #fff; border: 1px solid #e6e6ea; border-radius: 18px; padding: 20px 22px 16px;
+  box-shadow: 0 28px 56px rgba(17,17,17,.14); position: relative; }
+.home-preview::before { content: ""; position: absolute; left: 0; top: 20px; bottom: 20px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+.home-preview-top { display: flex; align-items: center; gap: 12px; }
+.home-preview-top img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--c); }
+.home-preview-name { margin: 0; font-size: 17px; font-weight: 700; }
+.home-preview-meta { margin: 2px 0 0; font-size: 11px; color: #9a9aa3; letter-spacing: .08em; }
+.home-preview-pillar { margin: 0 0 0 auto; font-family: "Songti SC", serif; font-weight: 700; color: var(--c); font-size: 15px; white-space: nowrap; }
+.home-preview-quote { margin: 14px 0 0; padding: 0; border: 0; font-family: "Songti SC", serif; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.55; font-weight: 600; color: #1a1a1a; }
+.home-preview-src { margin: 8px 0 0; font-size: 12px; color: #5f5f66; }
+.home-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.home-chip { background: var(--chip); color: #fff; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.home-chip b { font-size: 12px; }
+.home-preview-go { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; }
+.home-preview-go a { color: var(--c); text-decoration: none; }
+.home-preview-go small { font-weight: 500; color: #9a9aa3; font-size: 11px; text-align: right; }
+.home-preview-connector { position: absolute; z-index: 4; pointer-events: none; stroke-width: 1.5; stroke-dasharray: 4 6; fill: none; opacity: 0; transition: opacity .16s ease; }
+html.home-focus .home-index { opacity: 0; pointer-events: none; }
+html.home-focus .home-node:not(.is-active) { opacity: .45; filter: saturate(.55); }
+html.home-focus .home-node.is-active img { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c), 0 0 0 16px color-mix(in srgb, var(--c) 22%, transparent), 0 20px 44px rgba(17,17,17,.18); }
+html.home-focus .path-main { opacity: .28; }
+html.home-focus .path-dot:not(.is-active), html.home-focus .path-stem:not(.is-active) { opacity: .25; }
+html.home-focus .home-preview-connector { opacity: 1; }
+.home-foot { flex-shrink: 0; border-top: 1px solid #e5e5e5; background: rgba(255,255,255,.85); font-size: 13px; color: #444; }
+.home-foot-inner { max-width: 1320px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+.home-foot-principles { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; flex: 1; min-width: 200px; }
+.home-foot-principles b { font-weight: 600; color: #222; }
+.home-foot-meta a { color: #1E7BFF; font-weight: 700; text-decoration: none; }
+.home-reveal { opacity: 0; transform: translateY(12px); }
+html.home-ready .home-reveal { animation: homeIn .7s ease forwards; }
+html.home-ready .home-reveal.d1 { animation-delay: .08s; }
+html.home-ready .home-reveal.d2 { animation-delay: .16s; }
+html.home-ready .home-reveal.d3 { animation-delay: .24s; }
+@keyframes homeIn { to { opacity: 1; transform: none; } }
+@keyframes pathDraw { from { stroke-dashoffset: var(--path-len); } to { stroke-dashoffset: 0; } }
+html.home-animate .path-main { stroke-dasharray: var(--path-len); stroke-dashoffset: var(--path-len); animation: pathDraw 1.4s ease-out forwards; }
+@media (max-width: 1100px) {
+  .home-index, .home-preview-wrap { display: none; }
+}
+@media (max-width: 760px) {
+  .home-hero { padding-top: 24px; }
+  .home-path-stage { height: auto; margin-top: 20px; padding-left: 12px; }
+  .home-path-svg, .home-preview-connector { display: none; }
+  .home-node { position: relative; left: auto !important; top: auto !important; margin: 0 0 32px 56px; width: auto; height: auto; display: grid; grid-template-columns: 88px 1fr; grid-template-rows: auto auto auto; column-gap: 16px; row-gap: 4px; align-items: start; }
+  .home-node::before { content: ""; position: absolute; left: -28px; top: 44px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px #fff; }
+  .home-path-stage::before { content: ""; position: absolute; left: 18px; top: 40px; bottom: 40px; width: 3px; background: linear-gradient(180deg,#FF6A13,#00B8A9 33%,#1E7BFF 66%,#FF2D78); border-radius: 4px; }
+  .home-node img { grid-row: 1 / span 3; width: 88px; height: 88px; }
+  .home-node-yr { position: static; transform: none; grid-column: 2; margin-bottom: 4px; }
+  .home-node-no { grid-column: 1; grid-row: 1; }
+  .home-node-cap { position: static; transform: none; grid-column: 2; text-align: left; white-space: normal; top: auto; }
+  .home-node .home-mobile-stats { display: block; grid-column: 2; margin: 8px 0 0; font-size: 12px; color: #5f5f66; line-height: 1.5; }
+  .home-node .home-go { display: block; grid-column: 2; margin-top: 8px; font-weight: 800; color: var(--c); font-size: 14px; }
+}
 @media (max-width: 900px) {
   .github-link { display: none; }
   .header-row { gap: 12px; padding: 12px 16px; }
-  .wrap { padding: 28px 16px; }
-  h1 { font-size: 32px; }
-  .home-list { grid-template-columns: 1fr; }
-  .home-card { grid-template-columns: 140px 1fr; gap: 14px; align-items: start; }
-  .home-card img { width: 140px; height: 176px; }
-  .home-card h2 { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal { opacity: 1; transform: none; animation: none !important; }
+  html.home-animate .path-main { animation: none; stroke-dashoffset: 0; }
 }
 </style>
 </head>
@@ -756,7 +991,7 @@ h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12p
 <header class="app-header">
   <div class="header-row">
     <a class="brand" href="./">People Atlas</a>
-    <p class="crumb">${bi("人物目录", "People")}</p>
+    <p class="crumb">${bi("人物路径", "Narrative path")}</p>
     <div class="lang-toggle" role="group" aria-label="Language">
       <button type="button" id="lang-zh" aria-pressed="true">中文</button>
       <button type="button" id="lang-en" aria-pressed="false">EN</button>
@@ -764,14 +999,34 @@ h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12p
     <a class="github-link" href="https://github.com/${REPO}">GitHub</a>
   </div>
 </header>
-<main class="wrap">
-  <p class="page-kicker">People Atlas</p>
-  <h1>${bi("人物目录", "People")}</h1>
-  <p class="lead">${bi("沃伦·巴菲特、查理·芒格、史蒂夫·乔布斯与埃隆·马斯克的公开履历、投资和文字，逐条注明出处。", "Public timelines, investments, and writings of Warren Buffett, Charles Munger, Steve Jobs, and Elon Musk, each note tied to a source.")}</p>
-  <div class="home-list">${cards}</div>
+<main class="home-main">
+  <div class="home-wash" aria-hidden="true"></div>
+  <section class="home-hero home-reveal d1">
+    <p class="home-eyebrow"><i aria-hidden="true"></i>${bi("PEOPLE ATLAS · 人物知识库", "PEOPLE ATLAS · People index")}</p>
+    <h1 class="home-title">${bi("四位人物，", "Four figures,")}<em class="home-title-gradient">${bi("一条思想的路径", "one path of thought")}</em></h1>
+    <p class="home-lede">${bi("从价值投资到多元思维，从产品直觉到第一性原理。沿着这条路，读他们的公开履历、投资与本人文字，每一条都注明出处。", "From value investing to a latticework of models, from product intuition to first principles—along this path you can read their public timelines, investments, and writings, each note tied to a source.")}</p>
+    <div class="home-pillars home-reveal d2">${pillarSpans}</div>
+  </section>
+  <aside class="home-index home-reveal d2" aria-label="${escapeHtml("按路径顺序")}">
+    <p class="home-index-cap">${bi("按路径顺序", "Path order")}</p>
+    ${indexRows}
+  </aside>
+  <div class="home-preview-wrap" aria-live="polite">${previews}</div>
+  <svg class="home-preview-connector" aria-hidden="true"><path d=""></path></svg>
+  <section class="home-path-stage home-reveal d3" aria-label="人物叙事路径">
+    ${pathSvg}
+    ${nodes}
+  </section>
 </main>
-<footer class="wrap foot">
-  <p><a href="https://github.com/${REPO}/blob/main/LICENSE">CC BY 4.0</a> · <a href="https://github.com/${REPO}">${REPO}</a></p>
+<footer class="home-foot">
+  <div class="home-foot-inner">
+    <div class="home-foot-principles">
+      <b>${bi("逐条注明出处", "Source every note")}</b>
+      <span>${bi("优先一手来源", "Primary sources first")}</span>
+      <span>${bi("说法不一致时，各方说法与出处并列，不替它们下结论", "When sources disagree, their claims and citations sit side by side—we do not decide for them.")}</span>
+    </div>
+    <p class="home-foot-meta"><a href="https://github.com/${REPO}/blob/main/LICENSE">CC BY 4.0</a> · <a href="https://github.com/${REPO}">${REPO}</a> · ${bi("欢迎一起补充与纠错", "Contributions and corrections welcome")}</p>
+  </div>
 </footer>
 <script>
 const langButtons = { zh: document.getElementById('lang-zh'), en: document.getElementById('lang-en') };
@@ -788,12 +1043,73 @@ function setLang(lang) {
 langButtons.zh.addEventListener('click', () => setLang('zh'));
 langButtons.en.addEventListener('click', () => setLang('en'));
 if (document.documentElement.dataset.lang === 'en') setLang('en');
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nodes = [...document.querySelectorAll('.home-node')];
+const previews = [...document.querySelectorAll('.home-preview')];
+const previewWrap = document.querySelector('.home-preview-wrap');
+const connector = document.querySelector('.home-preview-connector path');
+const pathMain = document.querySelector('.path-main');
+let activeId = null;
+
+function showPreview(id) {
+  if (!previewWrap || window.matchMedia('(max-width: 1100px)').matches) return;
+  activeId = id;
+  document.documentElement.classList.add('home-focus');
+  nodes.forEach((n) => n.classList.toggle('is-active', n.dataset.person === id));
+  document.querySelectorAll('.path-dot, .path-stem').forEach((el) => {
+    const idx = previews.find((p) => p.dataset.person === id)?.dataset.idx;
+    el.classList.toggle('is-active', el.dataset.idx === idx);
+  });
+  previews.forEach((p) => { p.hidden = p.dataset.person !== id; });
+  const node = nodes.find((n) => n.dataset.person === id);
+  const card = previews.find((p) => p.dataset.person === id);
+  if (node && card && connector) {
+    const nr = node.getBoundingClientRect();
+    const cr = card.getBoundingClientRect();
+    const x1 = cr.left + cr.width / 2;
+    const y1 = cr.bottom;
+    const x2 = nr.left + nr.width / 2;
+    const y2 = nr.top;
+    connector.setAttribute('d', 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2);
+    connector.parentElement.style.stroke = getComputedStyle(node).getPropertyValue('--c').trim() || '#00B8A9';
+  }
+}
+function clearPreview() {
+  activeId = null;
+  document.documentElement.classList.remove('home-focus');
+  nodes.forEach((n) => n.classList.remove('is-active'));
+  document.querySelectorAll('.path-dot, .path-stem').forEach((el) => el.classList.remove('is-active'));
+  previews.forEach((p) => { p.hidden = true; });
+}
+nodes.forEach((node) => {
+  node.addEventListener('mouseenter', () => showPreview(node.dataset.person));
+  node.addEventListener('focus', () => showPreview(node.dataset.person));
+  node.addEventListener('mouseleave', (e) => {
+    if (!previewWrap.contains(e.relatedTarget)) clearPreview();
+  });
+});
+if (previewWrap) {
+  previewWrap.addEventListener('mouseleave', (e) => {
+    if (![...nodes].some((n) => n.contains(e.relatedTarget))) clearPreview();
+  });
+  previews.forEach((p) => {
+    p.addEventListener('mouseenter', () => showPreview(p.dataset.person));
+  });
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') clearPreview(); });
+
+if (pathMain && !reduceMotion) {
+  const len = pathMain.getTotalLength();
+  pathMain.style.setProperty('--path-len', len);
+  document.documentElement.classList.add('home-animate');
+}
+document.documentElement.classList.add('home-ready');
 </script>
 </body>
 </html>
 `;
 }
-
 function buildMissing() {
   return shell({
     depth: 0,
@@ -900,17 +1216,18 @@ function main() {
   assert(buffett.nodes === 151 && buffett.edges === 203, `Buffett network ${buffett.nodes}/${buffett.edges}`);
   assert(buffett.talks === 42, `Buffett talks ${buffett.talks}, expected 42`);
   assert(buffett.lunches === 21, `Buffett lunches ${buffett.lunches} (21 original Power of One series, excluding 2026 Seat at the Table)`);
-  assert(homeHtml.includes("<title>人物目录 · People Atlas</title>"), "home title is not the catalog title");
-  assert(homeHtml.includes("沃伦·巴菲特、查理·芒格、史蒂夫·乔布斯与埃隆·马斯克的公开履历、投资和文字，逐条注明出处。"), "home lede drifted");
-  assert(homeHtml.includes("Public timelines, investments, and writings of Warren Buffett, Charles Munger, Steve Jobs, and Elon Musk, each note tied to a source."), "home English lede drifted");
-  assert(homeHtml.includes("伯克希尔的履历、投资、股东信与公开讲话。"), "Buffett card blurb missing");
-  assert(homeHtml.includes("日报与 Wesco 的履历、投资、本人文字与公开讲话。"), "Munger card blurb missing");
-  assert(homeHtml.includes("查理·芒格与日报"), "Munger card kicker drifted");
+  assert(homeHtml.includes("<title>人物路径 · People Atlas</title>"), "home title drifted");
+  assert(homeHtml.includes("从价值投资到多元思维，从产品直觉到第一性原理"), "home lede drifted");
+  assert(homeHtml.includes("From value investing to a latticework of models"), "home English lede drifted");
+  assert(homeHtml.includes("逐条注明出处"), "home principles missing");
+  assert(homeHtml.includes("按路径顺序"), "home path index missing");
+  assert(homeHtml.includes("价值投资") && homeHtml.includes("多元思维") && homeHtml.includes("产品直觉") && homeHtml.includes("第一性原理"), "home pillars missing");
+  assert(homeHtml.includes("Value investing") && homeHtml.includes("Latticework of models"), "home English pillars missing");
+  assert(homeHtml.includes("偶尔，成功的投资需要按兵不动"), "Munger hover quote missing");
+  assert(homeHtml.includes("Our goal is to find an outstanding business at a sensible price"), "Buffett hover quote missing");
   assert(homeHtml.includes(">阅读<") && homeHtml.includes(">Read<"), "home entry is not 阅读 / Read");
   assert(homeHtml.includes("--card:#FF6A13") && homeHtml.includes("--card:#00B8A9") && homeHtml.includes("--card:#1E7BFF") && homeHtml.includes("--card:#FF2D78"), "home cards lost their distinct accents");
   assert(homeHtml.includes("steve-jobs/") && homeHtml.includes("elon-musk/"), "home is missing Jobs or Musk");
-  assert(homeHtml.includes("苹果、NeXT 与皮克斯的履历、公司与持股、本人文字与公开讲话。"), "Jobs card blurb missing");
-  assert(homeHtml.includes("特斯拉、SpaceX 与相关公司的履历、公司与持股、本人文字与公开讲话。"), "Musk card blurb missing");
   assert(!homeHtml.includes("人物图集"), "home still says 人物图集");
   assert(!homeHtml.includes("已经整理好"), "home still uses the archive-status lede");
   assert(!homeHtml.includes("进入"), "home still says 进入");
